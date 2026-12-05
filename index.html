@@ -3,24 +3,25 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>AlatKilat — Kumpulan Web Tools Praktis, Aman & Gratis</title>
-<meta name="description" content="Kumpulan 9 alat online gratis & aman tanpa upload server: watermark KTP, kompres foto KB untuk CPNS/kerja, gabung file PDF, generator link WhatsApp, kalkulator margin Shopee & TikTok, dan patungan.">
-<meta name="keywords" content="watermark ktp online, kompres foto kb, perkecil ukuran foto, gabung pdf online, generator link wa, kalkulator margin shopee, kalkulator patungan, alat online gratis">
+<title>AlatKilat — Kumpulan Web Tools Praktis & Gratis</title>
+<meta name="description" content="Kumpulan alat praktis harian: watermark KTP aman, kalkulator margin Shopee & TikTok, gabung bukti transfer ke PDF, patungan nongkrong, perapih teks, dan cek kontras warna.">
+<meta name="keywords" content="watermark ktp online, kalkulator margin shopee, gabung bukti transfer pdf, kalkulator patungan, perapih teks, cek kontras warna">
 <meta name="robots" content="index, follow">
-<meta property="og:title" content="AlatKilat — 9 Alat Praktis Harian Gratis Tanpa Login">
-<meta property="og:description" content="Watermark KTP aman, kompres foto ke bawah 200KB, gabung PDF, bikin link WA otomatis, sampai hitung margin jualan. 100% jalan lokal di browser.">
+<meta property="og:title" content="AlatKilat — Kumpulan Web Tools Praktis & Gratis">
+<meta property="og:description" content="Watermark KTP aman, kalkulator margin Shopee & TikTok, gabung bukti transfer ke PDF, sampai bagi tagihan nongkrong. 100% jalan di browser.">
 <meta property="og:type" content="website">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "WebSite",
   "name": "AlatKilat",
-  "description": "Kumpulan utilitas web ringan gratis yang berjalan 100% di browser pengguna tanpa unggah file ke server."
+  "description": "Kumpulan alat praktis harian gratis yang berjalan 100% di browser tanpa unggah file ke server."
 }
 </script>
+  
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
 <style>
   :root {
     --paper: #EEF1EC;
@@ -81,6 +82,7 @@
     padding: 24px 20px 56px;
   }
 
+  /* Topbar */
   .topbar {
     display: flex;
     align-items: center;
@@ -152,7 +154,10 @@
     outline-offset: 2px;
   }
 
-  .hero { margin-bottom: 24px; }
+  /* Hero */
+  .hero {
+    margin-bottom: 24px;
+  }
 
   .pill-trust {
     display: inline-flex;
@@ -190,7 +195,7 @@
     max-width: 58ch;
   }
 
-  /* Slot Iklan (Ubah display: none ke display: flex kalau kode iklan udah siap) */
+  /* Slot Iklan (AdSense / Monetag) */
   .ad-slot {
     display: none;
     margin: 22px 0;
@@ -206,6 +211,7 @@
     font: 500 0.78rem "IBM Plex Mono", monospace;
   }
 
+  /* Filter & Search Bar */
   .controls {
     display: flex;
     flex-wrap: wrap;
@@ -268,14 +274,20 @@
     pointer-events: none;
   }
 
+  /* Tools Grid */
   .grid {
     display: grid;
     grid-template-columns: 1fr;
     gap: 16px;
   }
 
-  @media (min-width: 640px) { .grid { grid-template-columns: repeat(2, 1fr); } }
-  @media (min-width: 960px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+  @media (min-width: 640px) {
+    .grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  @media (min-width: 960px) {
+    .grid { grid-template-columns: repeat(3, 1fr); }
+  }
 
   .tool-card {
     display: flex;
@@ -359,6 +371,7 @@
     font-size: 0.92rem;
   }
 
+  /* Support Box */
   .support-box {
     margin-top: 28px;
     padding: 20px;
@@ -372,8 +385,18 @@
     gap: 16px;
   }
 
-  .support-box h3 { margin: 0 0 4px; font: 700 1rem "Space Grotesk", sans-serif; }
-  .support-box p { margin: 0; font-size: 0.86rem; color: var(--muted); max-width: 54ch; line-height: 1.5; }
+  .support-box h3 {
+    margin: 0 0 4px;
+    font: 700 1rem "Space Grotesk", sans-serif;
+  }
+
+  .support-box p {
+    margin: 0;
+    font-size: 0.86rem;
+    color: var(--muted);
+    max-width: 54ch;
+    line-height: 1.5;
+  }
 
   footer {
     margin-top: 24px;
@@ -386,7 +409,9 @@
     gap: 10px;
   }
 
-  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
 </style>
 </head>
 <body>
@@ -408,7 +433,7 @@
       <span>100% jalan di browser · tanpa login · file nggak diunggah ke server</span>
     </div>
     <h1>Alat praktis harian, tinggal pakai tanpa ribet.</h1>
-    <p>Kumpulan utilitas ringan buat ngamanin dokumen, kompres foto lamaran, gabung PDF, bikin link WA, sampai ngitung cuan jualan. Gratis selamanya.</p>
+    <p>Kumpulan utilitas ringan buat ngamanin dokumen, ngitung cuan jualan, ngerapihin bukti transfer, sampai bagi tagihan nongkrong. Gratis selamanya.</p>
   </section>
 
   <div class="ad-slot" aria-label="Area Iklan Atas">
@@ -417,7 +442,7 @@
 
   <div class="controls">
     <div class="tabs" role="tablist" aria-label="Filter kategori alat">
-      <button type="button" class="tab active" data-cat="all">Semua (9)</button>
+      <button type="button" class="tab active" data-cat="all">Semua (6)</button>
       <button type="button" class="tab" data-cat="bisnis">Bisnis & Duit</button>
       <button type="button" class="tab" data-cat="dokumen">Dokumen & PDF</button>
       <button type="button" class="tab" data-cat="konten">Konten & Desain</button>
@@ -440,49 +465,13 @@
         <h2>Watermark KTP & Dokumen Sensitif</h2>
         <p>Tempel tulisan watermark diagonal berulang di foto KTP atau KK sebelum dikirim. Metadata GPS asli otomatis dihapus.</p>
       </div>
-      <div class="tool-cta"><span>Buka alat</span><span>→</span></div>
-    </a>
-
-    <!-- 2. Kompres Foto KB (BARU) -->
-    <a href="kompres-foto.html" class="tool-card" data-cat="dokumen konten" style="--tool-accent: #137A4B;">
-      <div>
-        <div class="tool-top">
-          <div class="tool-icon">🗜️</div>
-          <span class="tool-tag">Foto & KB</span>
-        </div>
-        <h2>Kompres & Perkecil Ukuran Foto (KB)</h2>
-        <p>Kecilkan ukuran foto JPG/PNG sampai di bawah 200KB atau 500KB buat syarat pendaftaran CPNS, BUMN, dan lamaran kerja.</p>
+      <div class="tool-cta">
+        <span>Buka alat</span>
+        <span>→</span>
       </div>
-      <div class="tool-cta"><span>Buka alat</span><span>→</span></div>
     </a>
 
-    <!-- 3. Gabung PDF (BARU) -->
-    <a href="gabung-pdf.html" class="tool-card" data-cat="dokumen" style="--tool-accent: #B42318;">
-      <div>
-        <div class="tool-top">
-          <div class="tool-icon">📑</div>
-          <span class="tool-tag">PDF</span>
-        </div>
-        <h2>Gabung File PDF (Merge PDF)</h2>
-        <p>Satukan beberapa file PDF (CV, KTP, Ijazah, Transkrip) dan atur urutannya jadi satu berkas utuh langsung di perangkatmu.</p>
-      </div>
-      <div class="tool-cta"><span>Buka alat</span><span>→</span></div>
-    </a>
-
-    <!-- 4. Generator Link WA (BARU) -->
-    <a href="link-wa.html" class="tool-card" data-cat="bisnis konten" style="--tool-accent: #15803D;">
-      <div>
-        <div class="tool-top">
-          <div class="tool-icon">💬</div>
-          <span class="tool-tag">Bisnis</span>
-        </div>
-        <h2>Generator Link WhatsApp & QR Code</h2>
-        <p>Bikin link wa.me otomatis lengkap dengan teks pesan pembuka dan gambar QR Code siap pasang di bio Instagram atau TikTok.</p>
-      </div>
-      <div class="tool-cta"><span>Buka alat</span><span>→</span></div>
-    </a>
-
-    <!-- 5. Kalkulator Seller -->
+    <!-- 2. Kalkulator Seller -->
     <a href="kalkulator-seller.html" class="tool-card" data-cat="bisnis" style="--tool-accent: #E4572E;">
       <div>
         <div class="tool-top">
@@ -492,10 +481,13 @@
         <h2>Kalkulator HPP & Margin Seller</h2>
         <p>Hitung untung bersih per pcs di Shopee & TikTok Shop setelah dipotong komisi, admin, iklan, retur, dan pajak UMKM.</p>
       </div>
-      <div class="tool-cta"><span>Buka alat</span><span>→</span></div>
+      <div class="tool-cta">
+        <span>Buka alat</span>
+        <span>→</span>
+      </div>
     </a>
 
-    <!-- 6. Penggabung Bukti Transfer PDF -->
+    <!-- 3. Penggabung Bukti Transfer PDF -->
     <a href="rekap-struk.html" class="tool-card" data-cat="dokumen bisnis" style="--tool-accent: #2F7D5B;">
       <div>
         <div class="tool-top">
@@ -505,10 +497,13 @@
         <h2>Gabung Bukti Transfer ke PDF</h2>
         <p>Masukin puluhan screenshot bukti transfer acak-acakan, susun rapi dalam grid seragam bernomor urut jadi satu PDF siap print.</p>
       </div>
-      <div class="tool-cta"><span>Buka alat</span><span>→</span></div>
+      <div class="tool-cta">
+        <span>Buka alat</span>
+        <span>→</span>
+      </div>
     </a>
 
-    <!-- 7. Kalkulator Patungan -->
+    <!-- 4. Kalkulator Patungan -->
     <a href="patungan.html" class="tool-card" data-cat="bisnis" style="--tool-accent: #E0703A;">
       <div>
         <div class="tool-top">
@@ -518,10 +513,13 @@
         <h2>Kalkulator Patungan & Bagi Tagihan</h2>
         <p>Bagi tagihan makan bareng lengkap sama pajak PB1, service charge, dan pembulatan, lalu salin rekapnya buat grup WA.</p>
       </div>
-      <div class="tool-cta"><span>Buka alat</span><span>→</span></div>
+      <div class="tool-cta">
+        <span>Buka alat</span>
+        <span>→</span>
+      </div>
     </a>
 
-    <!-- 8. Pembersih Teks -->
+    <!-- 5. Pembersih Teks -->
     <a href="pembersih-teks.html" class="tool-card" data-cat="konten" style="--tool-accent: #0E7C86;">
       <div>
         <div class="tool-top">
@@ -531,10 +529,13 @@
         <h2>Pembersih & Perapih Teks</h2>
         <p>Benerin spasi ganda, tanda baca berantakan, dan karakter tersembunyi hasil copy-paste dari PDF atau naskah.</p>
       </div>
-      <div class="tool-cta"><span>Buka alat</span><span>→</span></div>
+      <div class="tool-cta">
+        <span>Buka alat</span>
+        <span>→</span>
+      </div>
     </a>
 
-    <!-- 9. Pengecek Kontras Warna -->
+    <!-- 6. Pengecek Kontras Warna -->
     <a href="kontras-warna.html" class="tool-card" data-cat="konten" style="--tool-accent: #2E5BFF;">
       <div>
         <div class="tool-top">
@@ -544,7 +545,10 @@
         <h2>Pengecek Kontras Warna</h2>
         <p>Cek apakah kombinasi warna teks dan latar kebaca jelas sesuai standar WCAG sebelum dipakai buat poster atau feed.</p>
       </div>
-      <div class="tool-cta"><span>Buka alat</span><span>→</span></div>
+      <div class="tool-cta">
+        <span>Buka alat</span>
+        <span>→</span>
+      </div>
     </a>
   </main>
 
