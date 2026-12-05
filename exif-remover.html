@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Penghapus Metadata Foto (EXIF)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #EEF1F6;
+    --card: #FFFFFF;
+    --ink: #161B26;
+    --muted: #5A6375;
+    --line: #D3D9E4;
+    --field: #F5F7FB;
+    --accent: #0F766E;
+    --accent-ink: #FFFFFF;
+    --danger: #B42318;
+    --danger-bg: #FDECEA;
+    --ok: #15703F;
+    --ok-bg: #E5F5EC;
+    --info: #3B4A6B;
+    --info-bg: #E8EDF7;
+    --radius: 14px;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0C1016;
+      --card: #151B24;
+      --ink: #E7ECF4;
+      --muted: #97A1B5;
+      --line: #283142;
+      --field: #1B2330;
+      --accent: #4FD1C5;
+      --accent-ink: #0C1016;
+      --danger: #FF8A80;
+      --danger-bg: #3A1F1D;
+      --ok: #6EE7A8;
+      --ok-bg: #173325;
+      --info: #AEB9D1;
+      --info-bg: #1E2636;
+      color-scheme: dark;
+    }
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  }
+
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 32px 18px 56px; }
+
+  h1 { margin: 0 0 6px; font-size: clamp(1.6rem, 4vw, 2.2rem); font-weight: 800; letter-spacing: -0.02em; }
+  .lead { margin: 0 0 18px; color: var(--muted); line-height: 1.55; max-width: 64ch; }
+
+  .privacy {
+    display: flex;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--info-bg);
+    color: var(--info);
+    font-size: 0.9rem;
+    line-height: 1.5;
+    margin-bottom: 20px;
+  }
+
+  .layout { display: grid; grid-template-columns: 1fr; gap: 18px; }
+  @media (min-width: 900px) { .layout { grid-template-columns: 330px 1fr; align-items: start; } }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px;
+  }
+  .card h2 { margin: 0 0 12px; font-size: 1rem; font-weight: 800; }
+
+  .drop {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    text-align: center;
+    min-height: 120px;
+    padding: 16px;
+    border: 2px dashed var(--line);
+    border-radius: 12px;
+    background: var(--field);
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 0.88rem;
+  }
+  .drop strong { color: var(--ink); font-size: 1rem; }
+  .drop.over { border-color: var(--accent); color: var(--accent); }
+
+  .field { margin-top: 14px; }
+  .field label { display: block; font-size: 0.84rem; color: var(--muted); margin-bottom: 6px; }
+  select {
+    width: 100%;
+    height: 40px;
+    padding: 0 10px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--field);
+    color: var(--ink);
+    font: inherit;
+  }
+  input[type="range"] { width: 100%; accent-color: var(--accent); }
+  .qv { font: 500 0.82rem "IBM Plex Mono", ui-monospace, monospace; color: var(--ink); float: right; }
+  .check { display: flex; gap: 10px; align-items: center; margin-top: 14px; font-size: 0.9rem; cursor: pointer; }
+  .check input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
+
+  button {
+    font: inherit;
+    color: var(--ink);
+    cursor: pointer;
+    height: 38px;
+    padding: 0 14px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    font-weight: 700;
+    font-size: 0.88rem;
+    white-space: nowrap;
+  }
+  button:hover:not(:disabled) { filter: brightness(0.97); }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  button.block { width: 100%; height: 44px; margin-top: 8px; }
+  button.danger { color: var(--danger); }
+  button.small { height: 32px; padding: 0 10px; font-size: 0.8rem; }
+
+  .drop:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .summary { font-size: 0.9rem; color: var(--muted); }
+
+  .photo {
+    display: grid;
+    grid-template-columns: 84px 1fr;
+    gap: 14px;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--field);
+    margin-bottom: 12px;
+  }
+  @media (max-width: 480px) { .photo { grid-template-columns: 64px 1fr; } }
+  .thumb {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--card);
+  }
+  .pname { font-weight: 700; font-size: 0.95rem; word-break: break-all; }
+  .pmeta { font-size: 0.8rem; color: var(--muted); margin-top: 2px; font-family: "IBM Plex Mono", ui-monospace, monospace; }
+
+  .badges { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; }
+  .badge {
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+  }
+  .badge.danger { color: var(--danger); background: var(--danger-bg); }
+  .badge.info { color: var(--info); background: var(--info-bg); }
+  .badge.ok { color: var(--ok); background: var(--ok-bg); }
+
+  .result {
+    margin-top: 10px;
+    font-size: 0.86rem;
+    line-height: 1.5;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: var(--ok-bg);
+    color: var(--ok);
+  }
+  .result.warn { background: var(--danger-bg); color: var(--danger); }
+
+  .row-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+
+  .empty { color: var(--muted); font-size: 0.92rem; text-align: center; padding: 40px 10px; }
+
+  .status { min-height: 1.3em; margin-top: 10px; font-size: 0.88rem; color: var(--muted); }
+  .status.ok { color: var(--ok); }
+  .status.error { color: var(--danger); }
+
+  .note { font-size: 0.8rem; color: var(--muted); line-height: 1.5; margin-top: 10px; }
+
+  footer { margin-top: 22px; font-size: 0.8rem; color: var(--muted); line-height: 1.6; max-width: 80ch; }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Penghapus Metadata Foto 🕵️‍♂️</h1>
+  <p class="lead">Cek dan bersihin data tersembunyi di foto sebelum lu kirim ke orang lain. Yang paling penting: lokasi GPS, merek dan model HP, serta tanggal pengambilan.</p>
+
+  <div class="privacy">
+    <span>🔒</span>
+    <div>Foto diproses di browser lu dan <strong>nggak diunggah</strong> ke mana pun. Metadata dibuang dengan cara menggambar ulang foto, lalu hasilnya dicek ulang sebelum lu simpan.</div>
+  </div>
+
+  <div class="layout">
+    <section class="card" aria-labelledby="h-set">
+      <h2 id="h-set">1. Masukin foto</h2>
+
+      <div class="drop" id="drop" tabindex="0" role="button" aria-label="Pilih atau seret foto ke sini">
+        <strong>Seret foto ke sini</strong>
+        <span>atau klik untuk pilih. Bisa banyak sekaligus.</span>
+        <span>JPG, PNG, atau WEBP</span>
+      </div>
+      <input type="file" id="file" accept="image/*" multiple hidden>
+
+      <div class="field">
+        <label for="format">Format hasil</label>
+        <select id="format">
+          <option value="same" selected>Sama dengan aslinya</option>
+          <option value="jpg">JPG</option>
+          <option value="png">PNG</option>
+          <option value="webp">WEBP</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="quality">Kualitas JPG/WEBP <span class="qv" id="qv">92</span></label>
+        <input type="range" id="quality" min="60" max="100" value="92">
+      </div>
+
+      <label class="check"><input type="checkbox" id="randomName" checked> Ganti nama file jadi acak (nama asli bisa berisi info pribadi)</label>
+
+      <p class="note">Foto hasil bersih biasanya sedikit lebih kecil dan kualitasnya tetap bagus untuk dikirim.</p>
+    </section>
+
+    <section class="card" aria-labelledby="h-list">
+      <div class="toolbar">
+        <h2 id="h-list" style="margin:0">2. Cek dan bersihin</h2>
+        <div class="row-actions" style="margin:0">
+          <button type="button" class="primary small" id="cleanAll" disabled>Bersihin semua</button>
+          <button type="button" class="small" id="saveAll" disabled>Simpan semua</button>
+          <button type="button" class="small danger" id="clearAll" disabled>Kosongkan</button>
+        </div>
+      </div>
+      <div class="summary" id="summary"></div>
+      <div id="list"></div>
+      <div class="status" id="status" role="status" aria-live="polite"></div>
+    </section>
+  </div>
+
+  <footer>
+    Beberapa browser minta izin buat download banyak file sekaligus, jadi kalau "Simpan semua" diblokir, izinkan dulu di pengaturan browser. Foto yang bersih tetap bisa dikirim lewat WhatsApp atau email biasa.
+  </footer>
+</div>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  let items = [];
+  let seq = 0;
+
+  function setStatus(msg, kind = "") {
+    const s = $("status");
+    s.textContent = msg;
+    s.className = "status" + (kind ? " " + kind : "");
+  }
+
+  function fmtBytes(n) {
+    if (n < 1024) return n + " B";
+    if (n < 1048576) return (n / 1024).toFixed(1) + " KB";
+    return (n / 1048576).toFixed(2) + " MB";
+  }
+
+  function ascii(b, o, n) {
+    let s = "";
+    for (let i = 0; i < n; i++) s += String.fromCharCode(b[o + i] || 0);
+    return s;
+  }
+
+  // Pembaca TIFF untuk blok EXIF: baca merek, model, tanggal, dan keberadaan GPS.
+  function scanTiff(b, start, limit, found) {
+    if (start + 8 > limit || start + 8 > b.length) return;
+    const le = b[start] === 0x49 && b[start + 1] === 0x49;
+    const be = b[start] === 0x4D && b[start + 1] === 0x4D;
+    if (!le && !be) return;
+
+    const u16 = (o) => le ? (b[o] | (b[o + 1] << 8)) : ((b[o] << 8) | b[o + 1]);
+    const u32 = (o) => le
+      ? (b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | (b[o + 3] << 24)) >>> 0
+      : ((b[o] << 24) | (b[o + 1] << 16) | (b[o + 2] << 8) | b[o + 3]) >>> 0;
+
+    found.push({ key: "exif", label: "Data EXIF kamera", level: "info" });
+
+    const ifd0 = start + u32(start + 4);
+    if (ifd0 + 2 > b.length) return;
+    const count = u16(ifd0);
+
+    for (let k = 0; k < count; k++) {
+      const e = ifd0 + 2 + k * 12;
+      if (e + 12 > b.length) break;
+      const tag = u16(e);
+      const type = u16(e + 2);
+      const cnt = u32(e + 4);
+
+      if (tag === 0x8825) {
+        found.push({ key: "gps", label: "Lokasi GPS", level: "danger" });
+      }
+      if ((tag === 0x010F || tag === 0x0110) && type === 2) {
+        const off = cnt <= 4 ? e + 8 : start + u32(e + 8);
+        let s = "";
+        for (let i = 0; i < cnt && off + i < b.length; i++) {
+          const c = b[off + i];
+          if (c === 0) break;
+          s += String.fromCharCode(c);
+        }
+        const isMake = tag === 0x010F;
+        found.push({
+          key: isMake ? "make" : "model",
+          label: (isMake ? "Merek HP/kamera: " : "Model: ") + s.trim(),
+          level: "danger"
+        });
+      }
+      if (tag === 0x0132 && type === 2) {
+        found.push({ key: "date", label: "Tanggal ambil foto tersimpan", level: "danger" });
+      }
+    }
+  }
+
+  function scanJpeg(b, found) {
+    let i = 2;
+    while (i + 4 <= b.length) {
+      if (b[i] !== 0xFF) break;
+      const m = b[i + 1];
+      if (m === 0xD9 || m === 0xDA) break;
+      if (m === 0x01 || (m >= 0xD0 && m <= 0xD7)) { i += 2; continue; }
+
+      const len = (b[i + 2] << 8) | b[i + 3];
+      const start = i + 4;
+      const end = i + 2 + len;
+
+      if (m === 0xE1) {
+        if (ascii(b, start, 6) === "Exif\0\0") {
+          scanTiff(b, start + 6, end, found);
+        } else if (ascii(b, start, 22) === "http://ns.adobe.com/x") {
+          found.push({ key: "xmp", label: "Data XMP (metadata tambahan)", level: "info" });
+        }
+      } else if (m === 0xED) {
+        found.push({ key: "iptc", label: "Data IPTC (keterangan foto)", level: "info" });
+      } else if (m === 0xFE) {
+        found.push({ key: "comment", label: "Komentar tersembunyi", level: "info" });
+      }
+      if (end <= i) break;
+      i = end;
+    }
+  }
+
+  function scanPng(b, found) {
+    let pos = 8;
+    const texts = new Set();
+    while (pos + 8 <= b.length) {
+      const clen = ((b[pos] << 24) | (b[pos + 1] << 16) | (b[pos + 2] << 8) | b[pos + 3]) >>> 0;
+      const type = ascii(b, pos + 4, 4);
+      if (type === "tEXt" || type === "zTXt" || type === "iTXt") texts.add(type);
+      if (type === "eXIf") scanTiff(b, pos + 8, pos + 8 + clen, found);
+      if (type === "IEND") break;
+      pos += 12 + clen;
+    }
+    if (texts.size) found.push({ key: "text", label: "Teks tersembunyi di PNG", level: "info" });
+  }
+
+  function scanWebp(b, found) {
+    let pos = 12;
+    while (pos + 8 <= b.length) {
+      const fourcc = ascii(b, pos, 4);
+      const size = (b[pos + 4] | (b[pos + 5] << 8) | (b[pos + 6] << 16) | (b[pos + 7] << 24)) >>> 0;
+      const data = pos + 8;
+      if (fourcc === "EXIF") {
+        const s = ascii(b, data, 6) === "Exif\0\0" ? data + 6 : data;
+        scanTiff(b, s, data + size, found);
+      } else if (fourcc === "XMP ") {
+        found.push({ key: "xmp", label: "Data XMP (metadata tambahan)", level: "info" });
+      }
+      pos = data + size + (size % 2);
+    }
+  }
+
+  function detectType(b, fallback) {
+    if (b[0] === 0xFF && b[1] === 0xD8) return "image/jpeg";
+    if (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4E && b[3] === 0x47) return "image/png";
+    if (ascii(b, 0, 4) === "RIFF" && ascii(b, 8, 4) === "WEBP") return "image/webp";
+    return fallback || "";
+  }
+
+  async function scanFile(blob) {
+    const b = new Uint8Array(await blob.arrayBuffer());
+    const type = detectType(b, blob.type);
+    const found = [];
+    if (type === "image/jpeg") scanJpeg(b, found);
+    else if (type === "image/png") scanPng(b, found);
+    else if (type === "image/webp") scanWebp(b, found);
+
+    const seen = new Set();
+    const unique = found.filter(f => {
+      if (seen.has(f.label)) return false;
+      seen.add(f.label);
+      return true;
+    });
+    return { type, found: unique };
+  }
+
+  function loadImg(url) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => reject(new Error("gagal dibuka"));
+      img.src = url;
+    });
+  }
+
+  async function addFiles(list) {
+    const all = [...list];
+    const images = all.filter(f => f.type.startsWith("image/") || /\.(jpe?g|png|webp)$/i.test(f.name));
+    const skipped = all.length - images.length;
+    const failed = [];
+
+    for (const file of images) {
+      try {
+        const url = URL.createObjectURL(file);
+        const img = await loadImg(url);
+        const scan = await scanFile(file);
+        items.push({
+          id: ++seq,
+          file, url, img,
+          name: file.name,
+          size: file.size,
+          w: img.naturalWidth,
+          h: img.naturalHeight,
+          type: scan.type || "image/png",
+          found: scan.found,
+          cleaned: null
+        });
+      } catch (e) {
+        failed.push(file.name);
+      }
+      render();
+    }
+
+    const parts = [];
+    if (images.length - failed.length) parts.push((images.length - failed.length) + " foto ditambahkan");
+    if (skipped) parts.push(skipped + " file dilewati karena bukan foto");
+    if (failed.length) parts.push(failed.length + " foto nggak bisa dibuka");
+    setStatus(parts.join(". ") + ".", failed.length ? "error" : "ok");
+  }
+
+  function removeItem(id) {
+    const it = items.find(x => x.id === id);
+    if (it) URL.revokeObjectURL(it.url);
+    items = items.filter(x => x.id !== id);
+    render();
+  }
+
+  function clearAll() {
+    items.forEach(it => URL.revokeObjectURL(it.url));
+    items = [];
+    render();
+    setStatus("Semua foto sudah dikosongkan.");
+  }
+
+  function resetCleaned() {
+    items.forEach(it => { it.cleaned = null; });
+    render();
+  }
+
+  function outputType(srcType) {
+    const f = $("format").value;
+    if (f === "jpg") return "image/jpeg";
+    if (f === "png") return "image/png";
+    if (f === "webp") return "image/webp";
+    return srcType || "image/png";
+  }
+
+  function extOf(type) {
+    if (type === "image/jpeg") return "jpg";
+    if (type === "image/webp") return "webp";
+    return "png";
+  }
+
+  function baseName(name) {
+    return name.replace(/\.[^.]+$/, "").replace(/[^\w-]+/g, "-").slice(0, 40) || "foto";
+  }
+
+  function randomId() {
+    return Math.random().toString(36).slice(2, 8);
+  }
+
+  async function cleanOne(it) {
+    const type = outputType(it.type);
+    const canvas = document.createElement("canvas");
+    canvas.width = it.w;
+    canvas.height = it.h;
+    const ctx = canvas.getContext("2d");
+
+    if (type === "image/jpeg") {
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillRect(0, 0, it.w, it.h);
+    }
+    ctx.drawImage(it.img, 0, 0, it.w, it.h);
+
+    const q = parseInt($("quality").value, 10) / 100;
+    let blob = await new Promise(res => canvas.toBlob(res, type, q));
+    if (!blob) blob = await new Promise(res => canvas.toBlob(res, "image/png"));
+
+    const ext = extOf(blob.type);
+    const name = $("randomName").checked
+      ? `foto-${randomId()}.${ext}`
+      : `${baseName(it.name)}-bersih.${ext}`;
+
+    const check = await scanFile(blob);
+    return { blob, name, size: blob.size, leftover: check.found };
+  }
+
+  async function cleanAll() {
+    if (!items.length) return;
+    const btn = $("cleanAll");
+    btn.disabled = true;
+    try {
+      for (let i = 0; i < items.length; i++) {
+        setStatus(`Membersihkan foto ${i + 1} dari ${items.length}...`);
+        items[i].cleaned = await cleanOne(items[i]);
+        render();
+      }
+      const bad = items.filter(it => it.cleaned.leftover.length).length;
+      setStatus(bad ? `${bad} foto masih punya sisa metadata, cek detailnya di kartu.` : "Semua foto sudah bersih ✅", bad ? "error" : "ok");
+    } catch (e) {
+      setStatus("Gagal membersihkan: " + e.message, "error");
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  function download(blob, name) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+
+  async function saveAll() {
+    const ready = items.filter(it => it.cleaned);
+    for (let i = 0; i < ready.length; i++) {
+      download(ready[i].cleaned.blob, ready[i].cleaned.name);
+      await new Promise(r => setTimeout(r, 450));
+    }
+    setStatus(ready.length ? `${ready.length} foto disimpan ✅` : "Bersihin dulu fotonya sebelum disimpan.", ready.length ? "ok" : "error");
+  }
+
+  function badge(text, level) {
+    const s = document.createElement("span");
+    s.className = "badge " + level;
+    s.textContent = text;
+    return s;
+  }
+
+  function render() {
+    const list = $("list");
+    list.innerHTML = "";
+
+    $("cleanAll").disabled = !items.length;
+    $("saveAll").disabled = !items.some(it => it.cleaned);
+    $("clearAll").disabled = !items.length;
+
+    const gpsCount = items.filter(it => it.found.some(f => f.key === "gps")).length;
+    const dirty = items.filter(it => it.found.some(f => f.level === "danger" || f.level === "info")).length;
+    $("summary").textContent = items.length
+      ? `${items.length} foto · ${dirty} punya metadata · ${gpsCount} berisi lokasi GPS`
+      : "";
+
+    if (!items.length) {
+      const e = document.createElement("div");
+      e.className = "empty";
+      e.textContent = "Belum ada foto. Masukin dulu di kiri, nanti metadata-nya dicek otomatis.";
+      list.appendChild(e);
+      return;
+    }
+
+    items.forEach(it => {
+      const card = document.createElement("div");
+      card.className = "photo";
+
+      const img = document.createElement("img");
+      img.className = "thumb";
+      img.src = it.url;
+      img.alt = "";
+
+      const body = document.createElement("div");
+
+      const name = document.createElement("div");
+      name.className = "pname";
+      name.textContent = it.name;
+
+      const meta = document.createElement("div");
+      meta.className = "pmeta";
+      meta.textContent = `${it.w} × ${it.h} px · ${fmtBytes(it.size)} · ${it.type.replace("image/", "").toUpperCase()}`;
+
+      const badges = document.createElement("div");
+      badges.className = "badges";
+      if (!it.found.length) {
+        badges.appendChild(badge("Nggak ada metadata terdeteksi", "ok"));
+      } else {
+        it.found.forEach(f => badges.appendChild(badge(f.label, f.level)));
+      }
+
+      body.append(name, meta, badges);
+
+      if (it.cleaned) {
+        const r = document.createElement("div");
+        const clean = it.cleaned.leftover.length === 0;
+        r.className = "result" + (clean ? "" : " warn");
+        r.textContent = clean
+          ? `Bersih ✅ Ukuran baru ${fmtBytes(it.cleaned.size)}. Nggak ada metadata tersisa.`
+          : `Masih ada sisa: ${it.cleaned.leftover.map(f => f.label).join(", ")}.`;
+        body.appendChild(r);
+      }
+
+      const actions = document.createElement("div");
+      actions.className = "row-actions";
+
+      if (it.cleaned) {
+        const dl = document.createElement("button");
+        dl.type = "button";
+        dl.className = "primary small";
+        dl.textContent = "Simpan foto ini";
+        dl.addEventListener("click", () => download(it.cleaned.blob, it.cleaned.name));
+        actions.appendChild(dl);
+      }
+
+      const rm = document.createElement("button");
+      rm.type = "button";
+      rm.className = "danger small";
+      rm.textContent = "Hapus dari daftar";
+      rm.addEventListener("click", () => removeItem(it.id));
+      actions.appendChild(rm);
+
+      body.appendChild(actions);
+      card.append(img, body);
+      list.appendChild(card);
+    });
+  }
+
+  // Dropzone
+  const drop = $("drop");
+  const fileInput = $("file");
+  drop.addEventListener("click", () => fileInput.click());
+  drop.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileInput.click(); }
+  });
+  drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("over"); });
+  drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+  drop.addEventListener("drop", (e) => {
+    e.preventDefault();
+    drop.classList.remove("over");
+    if (e.dataTransfer.files.length) addFiles(e.dataTransfer.files);
+  });
+  fileInput.addEventListener("change", () => {
+    if (fileInput.files.length) addFiles(fileInput.files);
+    fileInput.value = "";
+  });
+
+  window.addEventListener("dragover", (e) => e.preventDefault());
+  window.addEventListener("drop", (e) => {
+    e.preventDefault();
+    if (!drop.contains(e.target) && e.dataTransfer && e.dataTransfer.files.length) {
+      addFiles(e.dataTransfer.files);
+    }
+  });
+
+  $("quality").addEventListener("input", () => { $("qv").textContent = $("quality").value; });
+  $("quality").addEventListener("change", resetCleaned);
+  $("format").addEventListener("change", resetCleaned);
+  $("randomName").addEventListener("change", resetCleaned);
+
+  $("cleanAll").addEventListener("click", cleanAll);
+  $("saveAll").addEventListener("click", saveAll);
+  $("clearAll").addEventListener("click", clearAll);
+
+  render();
+</script>
+</body>
+</html>

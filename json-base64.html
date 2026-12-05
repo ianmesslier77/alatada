@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>JSON Formatter & Base64 Converter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F3F2F8;
+    --card: #FFFFFF;
+    --ink: #1A1730;
+    --muted: #5F5A78;
+    --line: #DAD6EA;
+    --field: #F7F6FC;
+    --accent: #6D28D9;
+    --accent-ink: #FFFFFF;
+    --bad: #B42318;
+    --bad-bg: #FDECEA;
+    --ok: #15703F;
+    --ok-bg: #E5F5EC;
+    --key: #7C3AED;
+    --str: #0F7B5F;
+    --num: #B45309;
+    --bool: #BE185D;
+    --null: #6B7280;
+    --radius: 14px;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0E0C17;
+      --card: #171425;
+      --ink: #ECEAF7;
+      --muted: #A29DBE;
+      --line: #2E2A46;
+      --field: #1D1A2E;
+      --accent: #A78BFA;
+      --accent-ink: #0E0C17;
+      --bad: #FF8A80;
+      --bad-bg: #3A1F1D;
+      --ok: #6EE7A8;
+      --ok-bg: #173325;
+      --key: #C4B5FD;
+      --str: #6EE7B7;
+      --num: #FCD34D;
+      --bool: #F9A8D4;
+      --null: #9CA3AF;
+      color-scheme: dark;
+    }
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  }
+
+  .wrap { max-width: 1160px; margin: 0 auto; padding: 28px 18px 56px; }
+
+  h1 { margin: 0 0 6px; font-size: clamp(1.6rem, 4vw, 2.2rem); font-weight: 800; letter-spacing: -0.02em; }
+  .lead { margin: 0 0 20px; color: var(--muted); line-height: 1.55; max-width: 66ch; }
+
+  .tabs { display: inline-flex; gap: 4px; padding: 4px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; margin-bottom: 18px; }
+  .tab {
+    height: 38px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--muted);
+    font-weight: 700;
+    font-size: 0.92rem;
+    cursor: pointer;
+  }
+  .tab[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px;
+    margin-bottom: 18px;
+  }
+  .card h2 { margin: 0 0 12px; font-size: 1rem; font-weight: 800; }
+
+  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+  .toolbar .spacer { flex: 1; }
+
+  select, input[type="text"] {
+    height: 38px;
+    padding: 0 10px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--field);
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.88rem;
+  }
+
+  .check { display: inline-flex; gap: 8px; align-items: center; font-size: 0.88rem; cursor: pointer; }
+  .check input { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
+
+  button {
+    font: inherit;
+    color: var(--ink);
+    cursor: pointer;
+    height: 38px;
+    padding: 0 14px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    font-weight: 700;
+    font-size: 0.86rem;
+    white-space: nowrap;
+  }
+  button:hover:not(:disabled) { filter: brightness(0.97); }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  button.danger { color: var(--bad); }
+
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+  .editors { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  @media (min-width: 880px) { .editors { grid-template-columns: 1fr 1fr; } }
+
+  .pane-title { display: flex; justify-content: space-between; align-items: center; font-size: 0.84rem; color: var(--muted); margin-bottom: 6px; font-weight: 700; }
+
+  textarea, .out {
+    width: 100%;
+    min-height: 340px;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--field);
+    color: var(--ink);
+    font: 400 0.86rem/1.55 "IBM Plex Mono", ui-monospace, monospace;
+    resize: vertical;
+    white-space: pre;
+    overflow: auto;
+    tab-size: 2;
+  }
+  textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .out { margin: 0; }
+  .out .key { color: var(--key); }
+  .out .str { color: var(--str); }
+  .out .num { color: var(--num); }
+  .out .bool { color: var(--bool); }
+  .out .null { color: var(--null); font-style: italic; }
+
+  .status {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    background: var(--field);
+    color: var(--muted);
+  }
+  .status.ok { background: var(--ok-bg); color: var(--ok); }
+  .status.error { background: var(--bad-bg); color: var(--bad); }
+
+  .stats { font-size: 0.8rem; color: var(--muted); margin-top: 8px; font-family: "IBM Plex Mono", ui-monospace, monospace; }
+
+  .hidden { display: none !important; }
+
+  .fileinfo { font-size: 0.86rem; color: var(--muted); margin-top: 8px; line-height: 1.5; }
+
+  footer { margin-top: 18px; font-size: 0.8rem; color: var(--muted); line-height: 1.6; }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>JSON & Base64 👨‍💻</h1>
+  <p class="lead">Rapihin dan validasi JSON, atau ubah teks dan file ke Base64 dan sebaliknya. Semua proses di browser lu, nggak ada yang dikirim ke server.</p>
+
+  <div class="tabs" role="tablist" aria-label="Pilih alat">
+    <button class="tab" role="tab" id="tab-json" aria-selected="true" aria-controls="panel-json">JSON</button>
+    <button class="tab" role="tab" id="tab-b64" aria-selected="false" aria-controls="panel-b64">Base64</button>
+  </div>
+
+  <!-- PANEL JSON -->
+  <section id="panel-json" role="tabpanel" aria-labelledby="tab-json">
+    <div class="card">
+      <div class="toolbar">
+        <button type="button" class="primary" id="fmt">Rapihin</button>
+        <button type="button" id="min">Minify</button>
+        <select id="indent" aria-label="Indentasi">
+          <option value="2">2 spasi</option>
+          <option value="4">4 spasi</option>
+          <option value="tab">Tab</option>
+        </select>
+        <label class="check"><input type="checkbox" id="sortKeys"> Urutkan key</label>
+        <span class="spacer"></span>
+        <button type="button" id="sampleJson">Contoh</button>
+        <button type="button" id="copyJson">Salin hasil</button>
+        <button type="button" class="danger" id="clearJson">Kosongkan</button>
+      </div>
+
+      <div class="editors">
+        <div>
+          <div class="pane-title"><span>Input JSON</span></div>
+          <textarea id="jsonIn" spellcheck="false" placeholder='Tempel JSON di sini, misal {"nama": "Budi"}' aria-label="Input JSON"></textarea>
+        </div>
+        <div>
+          <div class="pane-title"><span>Hasil</span></div>
+          <pre class="out" id="jsonOut" aria-label="Hasil JSON"></pre>
+        </div>
+      </div>
+
+      <div class="status" id="jsonStatus" role="status" aria-live="polite"></div>
+      <div class="stats" id="jsonStats"></div>
+    </div>
+  </section>
+
+  <!-- PANEL BASE64 -->
+  <section id="panel-b64" role="tabpanel" aria-labelledby="tab-b64" class="hidden">
+    <div class="card">
+      <h2>Teks ↔ Base64</h2>
+      <div class="toolbar">
+        <select id="mode" aria-label="Mode">
+          <option value="encode">Encode (teks → Base64)</option>
+          <option value="decode">Decode (Base64 → teks)</option>
+        </select>
+        <label class="check"><input type="checkbox" id="urlSafe"> URL-safe</label>
+        <span class="spacer"></span>
+        <button type="button" id="swap">Tukar input dan hasil</button>
+        <button type="button" class="danger" id="clearB64">Kosongkan</button>
+      </div>
+
+      <div class="editors">
+        <div>
+          <div class="pane-title"><span id="b64InLabel">Teks</span></div>
+          <textarea id="b64In" spellcheck="false" aria-label="Input teks atau Base64"></textarea>
+        </div>
+        <div>
+          <div class="pane-title"><span>Hasil</span></div>
+          <textarea id="b64Out" readonly aria-label="Hasil konversi"></textarea>
+        </div>
+      </div>
+
+      <div class="toolbar" style="margin-top:12px; margin-bottom:0">
+        <button type="button" class="primary" id="copyB64">Salin hasil</button>
+        <button type="button" id="dlB64" disabled>Unduh sebagai file</button>
+      </div>
+      <div class="status" id="b64Status" role="status" aria-live="polite"></div>
+    </div>
+
+    <div class="card">
+      <h2>File → Base64</h2>
+      <div class="toolbar">
+        <button type="button" id="pickFile">Pilih file</button>
+        <label class="check"><input type="checkbox" id="asDataUri" checked> Sertakan data URI (data:…;base64,)</label>
+      </div>
+      <input type="file" id="fileIn" hidden>
+      <textarea id="fileOut" readonly placeholder="Hasil Base64 file akan muncul di sini" aria-label="Hasil file ke Base64" style="min-height:180px"></textarea>
+      <div class="fileinfo" id="fileInfo"></div>
+      <div class="toolbar" style="margin-top:12px; margin-bottom:0">
+        <button type="button" class="primary" id="copyFile" disabled>Salin hasil</button>
+      </div>
+      <div class="status" id="fileStatus" role="status" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <footer>
+    Base64 membuat data jadi sekitar 33% lebih besar, jadi file besar sebaiknya diunggah sebagai file biasa, bukan disalin sebagai teks. Teks di-encode sebagai UTF-8, jadi huruf seperti "é" dan emoji tetap aman.
+  </footer>
+</div>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+
+  function copyText(text, statusEl, okMsg) {
+    if (!text) return;
+    const fallback = () => {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) {}
+      ta.remove();
+      return ok;
+    };
+    const done = (ok) => {
+      statusEl.textContent = ok ? okMsg : "Gagal menyalin. Blok teksnya lalu salin manual.";
+      statusEl.className = "status " + (ok ? "ok" : "error");
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => done(true), () => done(fallback()));
+    } else {
+      done(fallback());
+    }
+  }
+
+  function setStatus(el, msg, kind = "") {
+    el.textContent = msg;
+    el.className = "status" + (kind ? " " + kind : "");
+  }
+
+  // ---------- TAB ----------
+  function showTab(name) {
+    const isJson = name === "json";
+    $("tab-json").setAttribute("aria-selected", String(isJson));
+    $("tab-b64").setAttribute("aria-selected", String(!isJson));
+    $("panel-json").classList.toggle("hidden", !isJson);
+    $("panel-b64").classList.toggle("hidden", isJson);
+  }
+  $("tab-json").addEventListener("click", () => showTab("json"));
+  $("tab-b64").addEventListener("click", () => showTab("b64"));
+
+  // ---------- JSON ----------
+  function indentValue() {
+    const v = $("indent").value;
+    return v === "tab" ? "\t" : parseInt(v, 10);
+  }
+
+  function sortKeysDeep(v) {
+    if (Array.isArray(v)) return v.map(sortKeysDeep);
+    if (v && typeof v === "object") {
+      const o = {};
+      Object.keys(v).sort().forEach(k => { o[k] = sortKeysDeep(v[k]); });
+      return o;
+    }
+    return v;
+  }
+
+  function escapeHtml(s) {
+    return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  function highlight(str) {
+    const re = /("(?:\\u[a-fA-F0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(?:true|false|null)\b|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)/g;
+    return escapeHtml(str).replace(re, (m) => {
+      let cls = "num";
+      if (m.startsWith('"')) cls = /:\s*$/.test(m) ? "key" : "str";
+      else if (m === "true" || m === "false") cls = "bool";
+      else if (m === "null") cls = "null";
+      return `<span class="${cls}">${m}</span>`;
+    });
+  }
+
+  function errorPosition(err, text) {
+    const msg = err.message || "";
+    let m = msg.match(/line (\d+) column (\d+)/i);
+    if (m) return { line: +m[1], col: +m[2] };
+    m = msg.match(/position (\d+)/i);
+    if (m) {
+      const pos = Math.min(+m[1], text.length);
+      const before = text.slice(0, pos);
+      const line = before.split("\n").length;
+      const col = pos - before.lastIndexOf("\n");
+      return { line, col };
+    }
+    return null;
+  }
+
+  let lastJsonValue = null;
+
+  function processJson(kind) {
+    const raw = $("jsonIn").value;
+    const out = $("jsonOut");
+    if (!raw.trim()) {
+      out.innerHTML = "";
+      lastJsonValue = null;
+      setStatus($("jsonStatus"), "Tempel JSON dulu di kiri.");
+      $("jsonStats").textContent = "";
+      return null;
+    }
+
+    let value;
+    try {
+      value = JSON.parse(raw);
+    } catch (err) {
+      out.innerHTML = "";
+      lastJsonValue = null;
+      const pos = errorPosition(err, raw);
+      const where = pos ? ` di baris ${pos.line}, kolom ${pos.col}` : "";
+      setStatus($("jsonStatus"), `JSON belum valid${where}. ${humanize(err.message)}`, "error");
+      $("jsonStats").textContent = `${raw.length} karakter`;
+      return null;
+    }
+
+    if (kind === "sort" || $("sortKeys").checked) value = sortKeysDeep(value);
+    lastJsonValue = value;
+
+    const text = kind === "min"
+      ? JSON.stringify(value)
+      : JSON.stringify(value, null, indentValue());
+
+    out.innerHTML = highlight(text);
+    const count = countNodes(value);
+    setStatus($("jsonStatus"), kind === "min" ? "JSON valid dan sudah di-minify ✅" : "JSON valid ✅", "ok");
+    $("jsonStats").textContent = `${text.length} karakter · ${count} nilai · ${Array.isArray(value) ? "array" : typeof value === "object" && value !== null ? "object" : typeof value}`;
+    return text;
+  }
+
+  function humanize(msg) {
+    if (/Unexpected end/i.test(msg)) return "Kayaknya ada kurung atau tanda kutip yang belum ditutup.";
+    if (/Unexpected token|unexpected character|Unexpected non-whitespace/i.test(msg)) return "Ada karakter yang nggak seharusnya di situ. Cek koma, kutip, atau kurung.";
+    if (/Expected/i.test(msg)) return "Ada tanda yang kurang atau kelebihan, misalnya koma atau titik dua.";
+    return "Cek lagi format JSON-nya.";
+  }
+
+  function countNodes(v) {
+    if (Array.isArray(v)) return v.reduce((s, x) => s + countNodes(x), 0) + 1;
+    if (v && typeof v === "object") return Object.values(v).reduce((s, x) => s + countNodes(x), 0) + 1;
+    return 1;
+  }
+
+  $("fmt").addEventListener("click", () => processJson("format"));
+  $("min").addEventListener("click", () => processJson("min"));
+  $("sortKeys").addEventListener("change", () => processJson("format"));
+  $("indent").addEventListener("change", () => processJson("format"));
+  $("copyJson").addEventListener("click", () => {
+    const text = $("jsonOut").textContent;
+    copyText(text, $("jsonStatus"), "Hasil JSON sudah disalin ✅");
+  });
+  $("clearJson").addEventListener("click", () => {
+    $("jsonIn").value = "";
+    $("jsonOut").innerHTML = "";
+    $("jsonStats").textContent = "";
+    setStatus($("jsonStatus"), "");
+    lastJsonValue = null;
+  });
+  $("sampleJson").addEventListener("click", () => {
+    $("jsonIn").value = '{"toko":"Alatada","aktif":true,"produk":[{"id":1,"nama":"Kopi susu","harga":18000,"stok":null},{"id":2,"nama":"Teh tarik","harga":15000.5,"stok":12}],"alamat":{"kota":"Jakarta","kodePos":"12345"}}';
+    processJson("format");
+  });
+
+  let jsonTimer = null;
+  $("jsonIn").addEventListener("input", () => {
+    clearTimeout(jsonTimer);
+    jsonTimer = setTimeout(() => processJson("format"), 350);
+  });
+
+  // ---------- BASE64 ----------
+  function bytesToBase64(bytes) {
+    let bin = "";
+    const CHUNK = 0x8000;
+    for (let i = 0; i < bytes.length; i += CHUNK) {
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + CHUNK));
+    }
+    return btoa(bin);
+  }
+
+  function base64ToBytes(b64) {
+    const bin = atob(b64);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  function toUrlSafe(s) {
+    return s.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  function fromUrlSafe(s) {
+    let t = s.replace(/-/g, "+").replace(/_/g, "/");
+    while (t.length % 4) t += "=";
+    return t;
+  }
+
+  let lastDecodedBytes = null;
+
+  function runB64() {
+    const mode = $("mode").value;
+    const input = $("b64In").value;
+    const out = $("b64Out");
+    const status = $("b64Status");
+    $("dlB64").disabled = true;
+    lastDecodedBytes = null;
+
+    if (!input) {
+      out.value = "";
+      setStatus(status, "");
+      return;
+    }
+
+    try {
+      if (mode === "encode") {
+        const bytes = new TextEncoder().encode(input);
+        let b64 = bytesToBase64(bytes);
+        if ($("urlSafe").checked) b64 = toUrlSafe(b64);
+        out.value = b64;
+        setStatus(status, `Berhasil di-encode. ${input.length} karakter jadi ${b64.length} karakter.`, "ok");
+        $("copyB64").disabled = false;
+      } else {
+        let clean = input.replace(/^data:[^,]*,/, "").replace(/\s+/g, "");
+        if (!/^[A-Za-z0-9+/\-_]*={0,2}$/.test(clean)) {
+          throw new Error("Ada karakter yang bukan Base64.");
+        }
+        const normal = fromUrlSafe(clean);
+        const bytes = base64ToBytes(normal);
+        lastDecodedBytes = bytes;
+        $("dlB64").disabled = false;
+        try {
+          out.value = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+          setStatus(status, `Berhasil di-decode jadi teks. ${bytes.length} byte.`, "ok");
+        } catch (e) {
+          out.value = "";
+          setStatus(status, `Hasilnya bukan teks UTF-8 (${bytes.length} byte), mungkin file biner seperti gambar atau PDF. Klik "Unduh sebagai file" buat simpan.`, "error");
+        }
+      }
+    } catch (err) {
+      out.value = "";
+      setStatus(status, "Input nggak bisa di-decode: " + err.message + " Pastikan isinya Base64 yang lengkap.", "error");
+    }
+  }
+
+  $("mode").addEventListener("change", () => {
+    const isEncode = $("mode").value === "encode";
+    $("b64InLabel").textContent = isEncode ? "Teks" : "Base64";
+    $("b64In").value = $("b64Out").value;
+    runB64();
+  });
+  $("urlSafe").addEventListener("change", runB64);
+  $("b64In").addEventListener("input", runB64);
+
+  $("swap").addEventListener("click", () => {
+    const outVal = $("b64Out").value;
+    if (!outVal) return;
+    $("b64In").value = outVal;
+    $("mode").value = $("mode").value === "encode" ? "decode" : "encode";
+    $("b64InLabel").textContent = $("mode").value === "encode" ? "Teks" : "Base64";
+    runB64();
+  });
+
+  $("clearB64").addEventListener("click", () => {
+    $("b64In").value = "";
+    $("b64Out").value = "";
+    lastDecodedBytes = null;
+    $("dlB64").disabled = true;
+    setStatus($("b64Status"), "");
+  });
+
+  $("copyB64").addEventListener("click", () => {
+    copyText($("b64Out").value, $("b64Status"), "Hasil sudah disalin ✅");
+  });
+
+  $("dlB64").addEventListener("click", () => {
+    if (!lastDecodedBytes) return;
+    const blob = new Blob([lastDecodedBytes], { type: "application/octet-stream" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "hasil-decode.bin";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  });
+
+  // ---------- FILE → BASE64 ----------
+  $("pickFile").addEventListener("click", () => $("fileIn").click());
+
+  $("fileIn").addEventListener("change", async () => {
+    const file = $("fileIn").files[0];
+    $("fileIn").value = "";
+    if (!file) return;
+    const status = $("fileStatus");
+    setStatus(status, "Lagi diproses...");
+    try {
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      const b64 = bytesToBase64(bytes);
+      const mime = file.type || "application/octet-stream";
+      const result = $("asDataUri").checked ? `data:${mime};base64,${b64}` : b64;
+      $("fileOut").value = result;
+      $("copyFile").disabled = false;
+      $("fileInfo").textContent = `${file.name} · ${fmtBytes(file.size)} → ${fmtBytes(result.length)} (${mime})`;
+      setStatus(status, "File berhasil diubah ke Base64 ✅", "ok");
+    } catch (e) {
+      setStatus(status, "Gagal membaca file: " + e.message, "error");
+    }
+  });
+
+  $("asDataUri").addEventListener("change", () => {
+    const val = $("fileOut").value;
+    if (!val) return;
+    const hasPrefix = val.startsWith("data:");
+    if ($("asDataUri").checked && !hasPrefix) {
+      $("fileOut").value = "";
+      setStatus($("fileStatus"), "Pilih ulang file untuk mendapatkan data URI.");
+    } else if (!$("asDataUri").checked && hasPrefix) {
+      $("fileOut").value = val.replace(/^data:[^,]*,/, "");
+    }
+  });
+
+  $("copyFile").addEventListener("click", () => {
+    copyText($("fileOut").value, $("fileStatus"), "Hasil file sudah disalin ✅");
+  });
+
+  function fmtBytes(n) {
+    if (n < 1024) return n + " B";
+    if (n < 1048576) return (n / 1024).toFixed(1) + " KB";
+    return (n / 1048576).toFixed(2) + " MB";
+  }
+
+  // init
+  $("copyB64").disabled = true;
+  processJson("format");
+</script>
+</body>
+</html>
