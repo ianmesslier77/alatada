@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Alatada · Kumpulan Alat Harian</title>
-<meta name="description" content="Kumpulan alat kecil untuk kerjaan sehari-hari. Semua jalan langsung di browser.">
+<title>Alatada · Kumpulan Alat Harian / Everyday Tools</title>
+<meta name="description" content="Kumpulan alat kecil untuk kerjaan sehari-hari. Semua jalan langsung di browser. / A collection of small everyday tools. Everything runs in your browser.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
@@ -44,15 +44,35 @@
     padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
   }
 
-  .wrap { max-width: 1040px; margin: 0 auto; padding: 36px 18px 56px; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 32px 18px 56px; }
 
-  header { margin-bottom: 22px; }
+  .top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 22px;
+    flex-wrap: wrap;
+  }
   h1 {
     margin: 0 0 6px;
     font: 700 clamp(1.8rem, 5vw, 2.6rem) "Bricolage Grotesque", system-ui, sans-serif;
     letter-spacing: -0.02em;
   }
   .lead { margin: 0; color: var(--muted); line-height: 1.55; max-width: 58ch; }
+
+  .lang {
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
+    font: 600 0.86rem "Figtree", sans-serif;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .lang:hover { border-color: var(--accent); }
 
   .search {
     width: 100%;
@@ -66,11 +86,8 @@
     font-size: 1rem;
     margin-bottom: 24px;
   }
-  .search:focus-visible,
-  a.tool:focus-visible {
-    outline: 3px solid var(--accent);
-    outline-offset: 2px;
-  }
+
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
   .group { margin-bottom: 26px; }
   .group h2 {
@@ -133,44 +150,102 @@
 </head>
 <body>
 <div class="wrap">
-  <header>
-    <h1>Alatada 🧰</h1>
-    <p class="lead">Kumpulan alat kecil buat kerjaan sehari-hari. Semua jalan langsung di browser, tanpa install apa pun.</p>
+  <header class="top">
+    <div>
+      <h1>Alatada 🧰</h1>
+      <p class="lead" id="lead"></p>
+    </div>
+    <button type="button" class="lang" id="langBtn" aria-label="Switch language"></button>
   </header>
 
-  <input type="search" class="search" id="search" placeholder="Cari alat, misal kontras, PDF, atau patungan" aria-label="Cari alat">
+  <input type="search" class="search" id="search" aria-label="Search">
 
   <main id="groups"></main>
-  <div class="empty" id="empty">Alat yang lu cari belum ada. Coba kata kunci lain.</div>
+  <div class="empty" id="empty"></div>
 
-  <footer>
-    Ada ide alat baru? Tinggal bilang aja. Data yang lu masukin ke alat-alat ini nggak dikirim ke server mana pun.
-  </footer>
+  <footer id="footer"></footer>
 </div>
 
 <script>
   // Nama file harus sama persis dengan yang ada di repo.
-  const TOOLS = [
-    // Jualan & Keuangan
-    { group: "Jualan & Keuangan", file: "Kalkulator HPP & Margin Seller.html", title: "Kalkulator HPP & Margin", desc: "Hitung profit bersih per pcs untuk Shopee dan TikTok Shop." },
-    { group: "Jualan & Keuangan", file: "patungan.html", title: "Patungan & Bagi Tagihan", desc: "Bagi tagihan nongkrong lengkap dengan pajak, service, dan rekap buat WhatsApp." },
+  const UI = {
+    id: {
+      lead: "Kumpulan alat kecil buat kerjaan sehari-hari. Semua jalan langsung di browser, tanpa install apa pun.",
+      search: "Cari alat, misal kontras, PDF, atau patungan",
+      empty: "Alat yang lu cari belum ada. Coba kata kunci lain.",
+      footer: "Ada ide alat baru? Tinggal bilang aja. Data yang lu masukin ke alat-alat ini nggak dikirim ke server mana pun.",
+      open: "Buka →",
+      langBtn: "English",
+      htmlLang: "id"
+    },
+    en: {
+      lead: "A small collection of everyday tools. Everything runs right in your browser, no install needed.",
+      search: "Search tools, e.g. contrast, PDF, or split bill",
+      empty: "No tools match that. Try different keywords.",
+      footer: "Got an idea for a new tool? Just let me know. The data you enter into these tools is never sent to any server.",
+      open: "Open →",
+      langBtn: "Bahasa Indonesia",
+      htmlLang: "en"
+    }
+  };
 
-    // Dokumen & Bukti
-    { group: "Dokumen & Bukti", file: "rekapstruk.html", title: "Rekap Struk", desc: "Susun struk atau bukti transfer jadi satu PDF yang rapi." },
-    { group: "Dokumen & Bukti", file: "Penggabung & Perapi Bukti Transfer ke PDF.html", title: "Bukti Transfer ke PDF", desc: "Gabungkan screenshot bukti transfer dengan nomor urut." },
-    { group: "Dokumen & Bukti", file: "gabung-pdf.html", title: "Gabung PDF", desc: "Gabungkan beberapa file PDF jadi satu." },
-    { group: "Dokumen & Bukti", file: "watermark.html", title: "Watermark Dokumen", desc: "Tempel watermark di foto KTP atau dokumen sensitif." },
-
-    // Foto & Desain
-    { group: "Foto & Desain", file: "kompres-foto.html", title: "Kompres Foto", desc: "Kecilin ukuran foto biar gampang dikirim." },
-    { group: "Foto & Desain", file: "Pengecek Kontras Warna.html", title: "Pengecek Kontras Warna", desc: "Cek apakah kombinasi warna teks dan latar udah kebaca." },
-
-    // Teks & Komunikasi
-    { group: "Teks & Komunikasi", file: "Pembersih & Perapih Teks.html", title: "Pembersih & Perapih Teks", desc: "Rapiin spasi, tanda baca, dan gaya huruf dalam sekali klik." },
-    { group: "Teks & Komunikasi", file: "link-wa.html", title: "Link WA & QR Code", desc: "Bikin link chat WhatsApp dan QR code siap pakai." }
+  const GROUPS = [
+    { key: "jualan", id: "Jualan & Keuangan", en: "Sales & Finance" },
+    { key: "dokumen", id: "Dokumen & Bukti", en: "Documents & Proof" },
+    { key: "foto", id: "Foto & Desain", en: "Photos & Design" },
+    { key: "teks", id: "Teks & Komunikasi", en: "Text & Communication" },
+    { key: "dev", id: "Developer", en: "Developer" }
   ];
 
-  const GROUP_ORDER = ["Jualan & Keuangan", "Dokumen & Bukti", "Foto & Desain", "Teks & Komunikasi"];
+  const TOOLS = [
+    // Jualan & Keuangan
+    { group: "jualan", file: "Kalkulator HPP & Margin Seller.html",
+      id: { title: "Kalkulator HPP & Margin", desc: "Hitung profit bersih per pcs untuk Shopee dan TikTok Shop." },
+      en: { title: "COGS & Margin Calculator", desc: "Work out net profit per item for Shopee and TikTok Shop." } },
+    { group: "jualan", file: "patungan.html",
+      id: { title: "Patungan & Bagi Tagihan", desc: "Bagi tagihan nongkrong lengkap dengan pajak, service, dan rekap buat WhatsApp." },
+      en: { title: "Split the Bill", desc: "Split a group bill with tax and service, plus a summary for WhatsApp." } },
+
+    // Dokumen & Bukti
+    { group: "dokumen", file: "rekapstruk.html",
+      id: { title: "Rekap Struk", desc: "Susun struk atau bukti transfer jadi satu PDF yang rapi." },
+      en: { title: "Receipt Recap", desc: "Arrange receipts or transfer proofs into one clean PDF." } },
+    { group: "dokumen", file: "Penggabung & Perapi Bukti Transfer ke PDF.html",
+      id: { title: "Bukti Transfer ke PDF", desc: "Gabungkan screenshot bukti transfer dengan nomor urut." },
+      en: { title: "Transfer Proof to PDF", desc: "Merge transfer screenshots into a numbered PDF." } },
+    { group: "dokumen", file: "gabung-pdf.html",
+      id: { title: "Gabung PDF", desc: "Gabungkan beberapa file PDF jadi satu." },
+      en: { title: "Merge PDF", desc: "Combine several PDF files into one." } },
+    { group: "dokumen", file: "watermark.html",
+      id: { title: "Watermark Dokumen", desc: "Tempel watermark di foto KTP atau dokumen sensitif." },
+      en: { title: "Document Watermark", desc: "Add a watermark to ID photos or sensitive documents." } },
+
+    // Foto & Desain
+    { group: "foto", file: "kompres-foto.html",
+      id: { title: "Kompres Foto", desc: "Kecilin ukuran foto biar gampang dikirim." },
+      en: { title: "Photo Compressor", desc: "Shrink photo file sizes so they're easy to send." } },
+    { group: "foto", file: "exif-remover.html",
+      id: { title: "Penghapus Metadata Foto", desc: "Cek dan hapus lokasi GPS serta info kamera dari foto." },
+      en: { title: "Photo Metadata Remover", desc: "Check and remove GPS location and camera info from photos." } },
+    { group: "foto", file: "Pengecek Kontras Warna.html",
+      id: { title: "Pengecek Kontras Warna", desc: "Cek apakah kombinasi warna teks dan latar udah kebaca." },
+      en: { title: "Color Contrast Checker", desc: "Check whether text and background colors are readable." } },
+
+    // Teks & Komunikasi
+    { group: "teks", file: "Pembersih & Perapih Teks.html",
+      id: { title: "Pembersih & Perapih Teks", desc: "Rapiin spasi, tanda baca, dan gaya huruf dalam sekali klik." },
+      en: { title: "Text Cleaner", desc: "Tidy spacing, punctuation, and letter case in one click." } },
+    { group: "teks", file: "link-wa.html",
+      id: { title: "Link WA & QR Code", desc: "Bikin link chat WhatsApp dan QR code siap pakai." },
+      en: { title: "WhatsApp Link & QR Code", desc: "Create WhatsApp chat links and QR codes." } },
+
+    // Developer
+    { group: "dev", file: "json-base64.html",
+      id: { title: "JSON & Base64", desc: "Rapihin dan validasi JSON, plus konversi Base64." },
+      en: { title: "JSON & Base64", desc: "Format and validate JSON, plus Base64 conversion." } }
+  ];
+
+  let lang = (navigator.language || "id").toLowerCase().startsWith("en") ? "en" : "id";
 
   const $ = (id) => document.getElementById(id);
 
@@ -181,42 +256,49 @@
 
     const t = document.createElement("span");
     t.className = "t";
-    t.textContent = tool.title;
+    t.textContent = tool[lang].title;
 
     const d = document.createElement("span");
     d.className = "d";
-    d.textContent = tool.desc;
+    d.textContent = tool[lang].desc;
 
     const arrow = document.createElement("span");
     arrow.className = "arrow";
-    arrow.textContent = "Buka →";
+    arrow.textContent = UI[lang].open;
 
     a.append(t, d, arrow);
     return a;
   }
 
-  function render(query) {
-    const q = query.trim().toLowerCase();
+  function matches(tool, q) {
+    if (!q) return true;
+    const hay = [
+      tool.id.title, tool.id.desc,
+      tool.en.title, tool.en.desc,
+      ...GROUPS.filter(g => g.key === tool.group).map(g => g.id + " " + g.en)
+    ].join(" ").toLowerCase();
+    return hay.includes(q);
+  }
+
+  function render() {
+    const q = $("search").value.trim().toLowerCase();
     const box = $("groups");
     box.innerHTML = "";
     let shown = 0;
 
-    GROUP_ORDER.forEach(groupName => {
-      const matches = TOOLS.filter(tool => tool.group === groupName).filter(tool => {
-        if (!q) return true;
-        return (tool.title + " " + tool.desc + " " + tool.group).toLowerCase().includes(q);
-      });
-      if (!matches.length) return;
+    GROUPS.forEach(g => {
+      const list = TOOLS.filter(t => t.group === g.key && matches(t, q));
+      if (!list.length) return;
 
       const section = document.createElement("section");
       section.className = "group";
 
       const h = document.createElement("h2");
-      h.textContent = groupName;
+      h.textContent = g[lang];
 
       const grid = document.createElement("div");
       grid.className = "tools";
-      matches.forEach(tool => { grid.appendChild(makeLink(tool)); shown++; });
+      list.forEach(t => { grid.appendChild(makeLink(t)); shown++; });
 
       section.append(h, grid);
       box.appendChild(section);
@@ -225,8 +307,29 @@
     $("empty").classList.toggle("show", shown === 0);
   }
 
-  $("search").addEventListener("input", (e) => render(e.target.value));
-  render("");
+  function applyLang() {
+    const u = UI[lang];
+    document.documentElement.lang = u.htmlLang;
+    document.title = lang === "en"
+      ? "Alatada · Everyday Tools"
+      : "Alatada · Kumpulan Alat Harian";
+    $("lead").textContent = u.lead;
+    $("search").placeholder = u.search;
+    $("search").setAttribute("aria-label", lang === "en" ? "Search tools" : "Cari alat");
+    $("empty").textContent = u.empty;
+    $("footer").textContent = u.footer;
+    $("langBtn").textContent = u.langBtn;
+    $("langBtn").setAttribute("aria-label", lang === "en" ? "Ganti ke Bahasa Indonesia" : "Switch to English");
+    render();
+  }
+
+  $("langBtn").addEventListener("click", () => {
+    lang = lang === "id" ? "en" : "id";
+    applyLang();
+  });
+  $("search").addEventListener("input", render);
+
+  applyLang();
 </script>
 </body>
 </html>
