@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AlatKilat — Kumpulan Web Tools Praktis & Gratis</title>
+<meta name="description" content="Kumpulan alat praktis harian: watermark KTP aman, kalkulator margin Shopee & TikTok, gabung bukti transfer ke PDF, patungan nongkrong, perapih teks, dan cek kontras warna.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #EEF1EC;
+    --card: #FBFCFA;
+    --ink: #1B1F2A;
+    --muted: #5B6270;
+    --line: #D5DBD2;
+    --field: #F4F6F3;
+    --accent: #2E5BFF;
+    --accent-ink: #FFFFFF;
+    --ok: #137A4B;
+    --radius: 14px;
+    color-scheme: light;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #12151C;
+      --card: #1A1E27;
+      --ink: #EDF0F5;
+      --muted: #A3ABBA;
+      --line: #2C3340;
+      --field: #151921;
+      --accent: #7C9BFF;
+      --accent-ink: #12151C;
+      --ok: #4ADE9A;
+      color-scheme: dark;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --paper: #12151C;
+    --card: #1A1E27;
+    --ink: #EDF0F5;
+    --muted: #A3ABBA;
+    --line: #2C3340;
+    --field: #151921;
+    --accent: #7C9BFF;
+    --accent-ink: #12151C;
+    --ok: #4ADE9A;
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  }
+
+  .wrap {
+    max-width: 1060px;
+    margin: 0 auto;
+    padding: 24px 20px 56px;
+  }
+
+  /* Topbar */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: var(--ink);
+  }
+
+  .brand-logo {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: var(--ink);
+    color: var(--paper);
+    display: grid;
+    place-items: center;
+    font: 700 1rem "IBM Plex Mono", monospace;
+  }
+
+  .brand-name {
+    font: 700 1.15rem "Space Grotesk", sans-serif;
+    letter-spacing: -0.02em;
+  }
+
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 38px;
+    padding: 0 14px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
+    font: 600 0.86rem "IBM Plex Sans", sans-serif;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform .15s ease, border-color .15s ease;
+  }
+
+  .btn:hover { border-color: var(--muted); transform: translateY(-1px); }
+
+  .btn.coffee {
+    background: var(--accent);
+    color: var(--accent-ink);
+    border-color: var(--accent);
+  }
+
+  .btn:focus-visible, input:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* Hero */
+  .hero {
+    margin-bottom: 24px;
+  }
+
+  .pill-trust {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+
+  .pill-trust .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--ok);
+  }
+
+  .hero h1 {
+    margin: 0 0 10px;
+    font: 700 clamp(1.8rem, 4.5vw, 2.6rem) "Space Grotesk", system-ui, sans-serif;
+    letter-spacing: -0.025em;
+    line-height: 1.12;
+    max-width: 22ch;
+  }
+
+  .hero p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 1rem;
+    line-height: 1.55;
+    max-width: 58ch;
+  }
+
+  /* Slot Iklan (AdSense / Monetag) */
+  .ad-slot {
+    margin: 22px 0;
+    min-height: 90px;
+    border: 1px dashed var(--line);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--card) 55%, transparent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 12px;
+    color: var(--muted);
+    font: 500 0.78rem "IBM Plex Mono", monospace;
+  }
+
+  /* Filter & Search Bar */
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    margin: 24px 0 18px;
+  }
+
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .tab {
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--muted);
+    font: 600 0.84rem "IBM Plex Sans", sans-serif;
+    cursor: pointer;
+  }
+
+  .tab:hover { color: var(--ink); }
+
+  .tab.active {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+
+  .search-box {
+    position: relative;
+    width: 100%;
+    max-width: 270px;
+  }
+
+  .search-box input {
+    width: 100%;
+    height: 38px;
+    padding: 0 12px 0 34px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--card);
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.88rem;
+  }
+
+  .search-box .ico {
+    position: absolute;
+    left: 11px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 0.85rem;
+    pointer-events: none;
+  }
+
+  /* Tools Grid */
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  @media (min-width: 640px) {
+    .grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  @media (min-width: 960px) {
+    .grid { grid-template-columns: repeat(3, 1fr); }
+  }
+
+  .tool-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 20px;
+    text-decoration: none;
+    color: inherit;
+    transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+  }
+
+  .tool-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--tool-accent, var(--accent));
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.06);
+  }
+
+  .tool-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .tool-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 11px;
+    display: grid;
+    place-items: center;
+    font-size: 1.25rem;
+    background: color-mix(in srgb, var(--tool-accent, var(--accent)) 13%, transparent);
+    border: 1px solid color-mix(in srgb, var(--tool-accent, var(--accent)) 28%, transparent);
+  }
+
+  .tool-tag {
+    font: 600 0.74rem "IBM Plex Mono", monospace;
+    padding: 3px 9px;
+    border-radius: 999px;
+    color: var(--tool-accent, var(--accent));
+    background: color-mix(in srgb, var(--tool-accent, var(--accent)) 12%, transparent);
+  }
+
+  .tool-card h2 {
+    margin: 0 0 8px;
+    font: 700 1.08rem "Space Grotesk", sans-serif;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+  }
+
+  .tool-card p {
+    margin: 0 0 18px;
+    font-size: 0.88rem;
+    color: var(--muted);
+    line-height: 1.55;
+  }
+
+  .tool-cta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 12px;
+    border-top: 1px dashed var(--line);
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--tool-accent, var(--accent));
+  }
+
+  .empty-state {
+    display: none;
+    text-align: center;
+    padding: 36px 20px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    color: var(--muted);
+    font-size: 0.92rem;
+  }
+
+  /* Support Box */
+  .support-box {
+    margin-top: 28px;
+    padding: 20px;
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    background: var(--card);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .support-box h3 {
+    margin: 0 0 4px;
+    font: 700 1rem "Space Grotesk", sans-serif;
+  }
+
+  .support-box p {
+    margin: 0;
+    font-size: 0.86rem;
+    color: var(--muted);
+    max-width: 54ch;
+    line-height: 1.5;
+  }
+
+  footer {
+    margin-top: 24px;
+    font-size: 0.8rem;
+    color: var(--muted);
+    line-height: 1.6;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <a href="index.html" class="brand">
+      <span class="brand-logo">⚡</span>
+      <span class="brand-name">AlatKilat</span>
+    </a>
+    <div class="top-actions">
+      <button type="button" class="btn" id="themeBtn" aria-label="Ganti tema terang atau gelap">🌓 Tema</button>
+      <!-- GANTI LINK DI BAWAH DENGAN LINK SAWERIA / TRAKTEER LU -->
+      <a href="https://saweria.co/" target="_blank" rel="noopener" class="btn coffee">☕ Traktir Kopi</a>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="pill-trust">
+      <span class="dot"></span>
+      <span>100% jalan di browser · tanpa login · file nggak diunggah ke server</span>
+    </div>
+    <h1>Alat praktis harian, tinggal pakai tanpa ribet.</h1>
+    <p>Kumpulan utilitas ringan buat ngamanin dokumen, ngitung cuan jualan, ngerapihin bukti transfer, sampai bagi tagihan nongkrong. Gratis selamanya.</p>
+  </section>
+
+  <!-- =========================================================
+       SLOT IKLAN ATAS (Tempel kode Google AdSense / Monetag di sini)
+       Kalau belum ada iklan, biarin aja atau kasih display:none sementara
+       ========================================================= -->
+  <div class="ad-slot" aria-label="Area Iklan Atas">
+    SPACE IKLAN BANNER ATAS (728×90 / RESPONSIVE)
+  </div>
+
+  <div class="controls">
+    <div class="tabs" role="tablist" aria-label="Filter kategori alat">
+      <button type="button" class="tab active" data-cat="all">Semua (6)</button>
+      <button type="button" class="tab" data-cat="bisnis">Bisnis & Duit</button>
+      <button type="button" class="tab" data-cat="dokumen">Dokumen & PDF</button>
+      <button type="button" class="tab" data-cat="konten">Konten & Desain</button>
+    </div>
+
+    <div class="search-box">
+      <span class="ico">🔍</span>
+      <input type="search" id="search" placeholder="Cari alat..." aria-label="Cari alat">
+    </div>
+  </div>
+
+  <main class="grid" id="grid">
+    <!-- 1. Watermark KTP -->
+    <a href="watermark.html" class="tool-card" data-cat="dokumen" style="--tool-accent: #3B3A8C;">
+      <div>
+        <div class="tool-top">
+          <div class="tool-icon">🪪</div>
+          <span class="tool-tag">Privasi</span>
+        </div>
+        <h2>Watermark KTP & Dokumen Sensitif</h2>
+        <p>Tempel tulisan watermark diagonal berulang di foto KTP atau KK sebelum dikirim. Metadata GPS asli otomatis dihapus.</p>
+      </div>
+      <div class="tool-cta">
+        <span>Buka alat</span>
+        <span>→</span>
+      </div>
+    </a>
+
+    <!-- 2. Kalkulator Seller -->
+    <a href="kalkulator-seller.html" class="tool-card" data-cat="bisnis" style="--tool-accent: #E4572E;">
+      <div>
+        <div class="tool-top">
+          <div class="tool-icon">🛍️</div>
+          <span class="tool-tag">Bisnis</span>
+        </div>
+        <h2>Kalkulator HPP & Margin Seller</h2>
+        <p>Hitung untung bersih per pcs di Shopee & TikTok Shop setelah dipotong komisi, admin, iklan, retur, dan pajak UMKM.</p>
+      </div>
+      <div class="tool-cta">
+        <span>Buka alat</span>
+        <span>→</span>
+      </div>
+    </a>
+
+    <!-- 3. Penggabung Bukti Transfer PDF -->
+    <a href="rekap-struk.html" class="tool-card" data-cat="dokumen bisnis" style="--tool-accent: #2F7D5B;">
+      <div>
+        <div class="tool-top">
+          <div class="tool-icon">🧾</div>
+          <span class="tool-tag">Dokumen</span>
+        </div>
+        <h2>Gabung Bukti Transfer ke PDF</h2>
+        <p>Masukin puluhan screenshot bukti transfer acak-acakan, susun rapi dalam grid seragam bernomor urut jadi satu PDF siap print.</p>
+      </div>
+      <div class="tool-cta">
+        <span>Buka alat</span>
+        <span>→</span>
+      </div>
+    </a>
+
+    <!-- 4. Kalkulator Patungan -->
+    <a href="patungan.html" class="tool-card" data-cat="bisnis" style="--tool-accent: #E0703A;">
+      <div>
+        <div class="tool-top">
+          <div class="tool-icon">🍕</div>
+          <span class="tool-tag">Harian</span>
+        </div>
+        <h2>Kalkulator Patungan & Bagi Tagihan</h2>
+        <p>Bagi tagihan makan bareng lengkap sama pajak PB1, service charge, dan pembulatan, lalu salin rekapnya buat grup WA.</p>
+      </div>
+      <div class="tool-cta">
+        <span>Buka alat</span>
+        <span>→</span>
+      </div>
+    </a>
+
+    <!-- 5. Pembersih Teks -->
+    <a href="pembersih-teks.html" class="tool-card" data-cat="konten" style="--tool-accent: #0E7C86;">
+      <div>
+        <div class="tool-top">
+          <div class="tool-icon">🧹</div>
+          <span class="tool-tag">Konten</span>
+        </div>
+        <h2>Pembersih & Perapih Teks</h2>
+        <p>Benerin spasi ganda, tanda baca berantakan, dan karakter tersembunyi hasil copy-paste dari PDF atau naskah.</p>
+      </div>
+      <div class="tool-cta">
+        <span>Buka alat</span>
+        <span>→</span>
+      </div>
+    </a>
+
+    <!-- 6. Pengecek Kontras Warna -->
+    <a href="kontras-warna.html" class="tool-card" data-cat="konten" style="--tool-accent: #2E5BFF;">
+      <div>
+        <div class="tool-top">
+          <div class="tool-icon">🎨</div>
+          <span class="tool-tag">Desain</span>
+        </div>
+        <h2>Pengecek Kontras Warna</h2>
+        <p>Cek apakah kombinasi warna teks dan latar kebaca jelas sesuai standar WCAG sebelum dipakai buat poster atau feed.</p>
+      </div>
+      <div class="tool-cta">
+        <span>Buka alat</span>
+        <span>→</span>
+      </div>
+    </a>
+  </main>
+
+  <div class="empty-state" id="emptyState">
+    Nggak nemu alat dengan kata kunci itu. Coba kata lain atau klik tab <strong>Semua</strong>.
+  </div>
+
+  <!-- =========================================================
+       SLOT IKLAN BAWAH (Tempel kode Google AdSense / Monetag di sini)
+       ========================================================= -->
+  <div class="ad-slot" aria-label="Area Iklan Bawah">
+    SPACE IKLAN BANNER BAWAH (RESPONSIVE)
+  </div>
+
+  <section class="support-box">
+    <div>
+      <h3>Merasa terbantu sama alat-alat di sini?</h3>
+      <p>Semua alat ini gratis tanpa iklan pop-up yang ganggu. Kalau kerjaan lu jadi lebih cepet kelar, boleh banget traktir kopi biar server tetap ngebul.</p>
+    </div>
+    <!-- GANTI LINK DI BAWAH DENGAN LINK SAWERIA / TRAKTEER LU -->
+    <a href="https://saweria.co/" target="_blank" rel="noopener" class="btn coffee">☕ Dukung via Saweria</a>
+  </section>
+
+  <footer>
+    <span>© 2026 AlatKilat · Semua proses berjalan lokal di perangkat lu.</span>
+    <span>Dibuat untuk mempermudah urusan harian.</span>
+  </footer>
+</div>
+
+<script>
+  const cards = [...document.querySelectorAll(".tool-card")];
+  const tabs = [...document.querySelectorAll(".tab")];
+  const searchInput = document.getElementById("search");
+  const emptyState = document.getElementById("emptyState");
+  let activeCat = "all";
+
+  function filterTools() {
+    const q = searchInput.value.trim().toLowerCase();
+    let visible = 0;
+
+    cards.forEach(card => {
+      const cats = card.dataset.cat || "";
+      const text = card.textContent.toLowerCase();
+      const matchCat = activeCat === "all" || cats.includes(activeCat);
+      const matchQuery = !q || text.includes(q);
+      const show = matchCat && matchQuery;
+
+      card.style.display = show ? "flex" : "none";
+      if (show) visible++;
+    });
+
+    emptyState.style.display = visible === 0 ? "block" : "none";
+  }
+
+  tabs.forEach(tab => {
+    tab.addEventListener("click", () => {
+      tabs.forEach(t => t.classList.remove("active"));
+      tab.classList.add("active");
+      activeCat = tab.dataset.cat;
+      filterTools();
+    });
+  });
+
+  searchInput.addEventListener("input", filterTools);
+
+  // Toggle Tema Manual (Light / Dark)
+  const themeBtn = document.getElementById("themeBtn");
+  const root = document.documentElement;
+  const savedTheme = localStorage.getItem("theme");
+  if (savedTheme) root.setAttribute("data-theme", savedTheme);
+
+  themeBtn.addEventListener("click", () => {
+    const isDark = root.getAttribute("data-theme") === "dark" ||
+      (!root.hasAttribute("data-theme") && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    const next = isDark ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    localStorage.setItem("theme", next);
+  });
+</script>
+</body>
+</html>
