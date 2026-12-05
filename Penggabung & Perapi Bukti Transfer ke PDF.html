@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Penggabung & Perapi Bukti Transfer ke PDF</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #ECEEEA;
+    --card: #FBFBF9;
+    --ink: #17221E;
+    --muted: #5F6B66;
+    --line: #D3D9D4;
+    --field: #F3F5F2;
+    --accent: #2F7D5B;
+    --accent-ink: #FFFFFF;
+    --bad: #B42318;
+    --radius: 14px;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #101513;
+      --card: #171D1A;
+      --ink: #E8EFEB;
+      --muted: #97A59E;
+      --line: #2C3632;
+      --field: #1D2420;
+      --accent: #5CC99A;
+      --accent-ink: #0F1613;
+      --bad: #FF8A80;
+      color-scheme: dark;
+    }
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  }
+
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 32px 20px 56px; }
+
+  h1 { margin: 0 0 6px; font-size: clamp(1.6rem, 4vw, 2.1rem); letter-spacing: -0.015em; }
+  .lead { margin: 0 0 24px; color: var(--muted); line-height: 1.55; max-width: 64ch; }
+
+  .layout { display: grid; grid-template-columns: 1fr; gap: 20px; }
+  @media (min-width: 900px) { .layout { grid-template-columns: 1fr 1.1fr; align-items: start; } }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 20px;
+  }
+  .card h2 { margin: 0 0 14px; font-size: 1rem; }
+  .card h3 { margin: 0; font-size: 0.92rem; }
+
+  .drop {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    text-align: center;
+    min-height: 130px;
+    padding: 18px;
+    border: 2px dashed var(--line);
+    border-radius: 12px;
+    background: var(--field);
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .drop strong { color: var(--ink); font-size: 1rem; }
+  .drop.over { border-color: var(--accent); color: var(--accent); }
+  .drop:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible, li:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 14px 0 8px;
+    font-size: 0.88rem;
+    color: var(--muted);
+    gap: 8px;
+  }
+
+  .list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-height: 420px;
+    overflow-y: auto;
+    display: grid;
+    gap: 6px;
+  }
+  .list li {
+    display: grid;
+    grid-template-columns: 26px 44px 1fr auto;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 8px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--card);
+    cursor: grab;
+  }
+  .list li.dragging { opacity: 0.45; }
+  .list li.drop-target { border-color: var(--accent); }
+  .num-pill {
+    font: 500 0.8rem "IBM Plex Mono", ui-monospace, monospace;
+    color: var(--accent);
+    text-align: center;
+  }
+  .thumb {
+    width: 44px;
+    height: 44px;
+    object-fit: cover;
+    border-radius: 6px;
+    background: var(--field);
+    border: 1px solid var(--line);
+  }
+  .fname {
+    font-size: 0.86rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .row-btns { display: flex; gap: 4px; }
+
+  button {
+    font: inherit;
+    color: var(--ink);
+    cursor: pointer;
+    height: 34px;
+    min-width: 34px;
+    padding: 0 10px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    font-size: 0.86rem;
+    font-weight: 600;
+  }
+  button:hover:not(:disabled) { filter: brightness(0.97); }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  button.primary {
+    background: var(--accent);
+    color: var(--accent-ink);
+    border-color: var(--accent);
+    height: 44px;
+    width: 100%;
+    font-size: 0.98rem;
+  }
+  button.ghost { color: var(--bad); }
+
+  .hint { font-size: 0.8rem; color: var(--muted); margin: 10px 0 0; line-height: 1.5; }
+
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 0.84rem; color: var(--muted); margin-bottom: 5px; }
+  input[type="text"], select {
+    width: 100%;
+    height: 42px;
+    padding: 0 10px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--field);
+    color: var(--ink);
+    font: inherit;
+  }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  .check {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.92rem;
+    padding: 4px 0;
+    cursor: pointer;
+  }
+  .check input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
+
+  .preview-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 18px 0 10px;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .nav { display: flex; gap: 6px; align-items: center; font-size: 0.86rem; color: var(--muted); }
+
+  .sheet {
+    width: 100%;
+    max-width: 380px;
+    margin: 0 auto;
+    aspect-ratio: 210 / 297;
+    background: #FFFFFF;
+    color: #1C1C1C;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    box-shadow: 0 6px 18px rgba(0,0,0,.08);
+    padding: 5%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .sheet-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: clamp(8px, 2.4vw, 11px);
+    font-weight: 700;
+    padding-bottom: 2%;
+    border-bottom: 1px solid #DDD;
+    margin-bottom: 2.5%;
+  }
+  .sheet-head span:last-child { font-weight: 400; color: #666; }
+  .sheet-grid { flex: 1; display: grid; gap: 2%; min-height: 0; }
+  .cell {
+    position: relative;
+    border: 1px solid #D4D4D4;
+    border-radius: 2px;
+    background: #FAFAFA;
+    overflow: hidden;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .cell img {
+    max-width: 100%;
+    max-height: calc(100% - 9%);
+    object-fit: contain;
+    margin-top: 9%;
+  }
+  .cell.empty { border-style: dashed; background: transparent; }
+  .badge {
+    position: absolute;
+    top: 3%;
+    left: 3%;
+    background: var(--accent);
+    color: #FFFFFF;
+    font: 600 clamp(7px, 1.9vw, 10px) "IBM Plex Mono", ui-monospace, monospace;
+    padding: 1px 4px;
+    border-radius: 3px;
+  }
+  .empty-sheet {
+    margin: auto;
+    color: #888;
+    font-size: 0.85rem;
+    text-align: center;
+    padding: 0 10%;
+  }
+
+  .export { margin-top: 18px; }
+  .status { min-height: 1.3em; margin-top: 10px; font-size: 0.86rem; color: var(--muted); text-align: center; }
+  .status.error { color: var(--bad); }
+
+  footer { margin-top: 24px; font-size: 0.8rem; color: var(--muted); line-height: 1.6; }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Penggabung & Perapi Bukti Transfer ke PDF</h1>
+    <p class="lead">Masukin screenshot bukti transfer yang berantakan, atur urutannya, lalu jadi satu PDF dengan grid seragam dan nomor urut. Siap diprint atau dikirim sebagai laporan.</p>
+  </header>
+
+  <div class="layout">
+    <section class="card" aria-labelledby="h-masuk">
+      <h2 id="h-masuk">1. Masukin screenshot</h2>
+
+      <div class="drop" id="drop" tabindex="0" role="button" aria-label="Pilih atau seret gambar ke sini">
+        <strong>Seret screenshot ke sini</strong>
+        <span>atau klik untuk pilih. Bisa banyak sekaligus.</span>
+        <span>PNG, JPG, WEBP. HEIC belum didukung, ubah dulu ke JPG.</span>
+      </div>
+      <input type="file" id="file" accept="image/*" multiple hidden>
+
+      <div class="toolbar">
+        <span id="count">0 bukti</span>
+        <button type="button" class="ghost" id="clear">Hapus semua</button>
+      </div>
+
+      <ol class="list" id="list" aria-label="Daftar bukti transfer"></ol>
+      <p class="hint">Seret baris buat ngubah urutan, atau pakai tombol ↑ dan ↓ (lebih enak di HP).</p>
+    </section>
+
+    <section class="card" aria-labelledby="h-atur">
+      <h2 id="h-atur">2. Atur tampilan</h2>
+
+      <div class="field">
+        <label for="title">Judul di tiap halaman</label>
+        <input type="text" id="title" value="Rekap Bukti Transfer">
+      </div>
+
+      <div class="grid2">
+        <div class="field">
+          <label for="cols">Kolom</label>
+          <select id="cols">
+            <option value="1">1 kolom</option>
+            <option value="2" selected>2 kolom</option>
+            <option value="3">3 kolom</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="rows">Baris per halaman</label>
+          <select id="rows">
+            <option value="1">1 baris</option>
+            <option value="2">2 baris</option>
+            <option value="3" selected>3 baris</option>
+            <option value="4">4 baris</option>
+          </select>
+        </div>
+      </div>
+
+      <label class="check"><input type="checkbox" id="showNum" checked> Tampilkan nomor urut di tiap bukti</label>
+      <label class="check"><input type="checkbox" id="showHeader" checked> Tampilkan judul dan nomor halaman</label>
+
+      <div class="preview-head">
+        <h3>Pratinjau halaman</h3>
+        <div class="nav">
+          <button type="button" id="prev" aria-label="Halaman sebelumnya">←</button>
+          <span id="pageInfo">–</span>
+          <button type="button" id="next" aria-label="Halaman berikutnya">→</button>
+        </div>
+      </div>
+
+      <div class="sheet" id="sheet" aria-label="Pratinjau halaman PDF"></div>
+
+      <div class="export">
+        <button type="button" class="primary" id="export">Buat PDF dan simpan</button>
+        <div class="status" id="status" role="status" aria-live="polite"></div>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    Semua proses jalan di browser lu, gambar nggak diunggah ke mana pun. Gambar dikecilkan sedikit biar PDF nggak kebesaran, tapi tetap kebaca jelas untuk bukti transfer.
+  </footer>
+</div>
+
+<script>
+  const PAGE_W = 210, PAGE_H = 297, MARGIN = 10, GAP = 4, HEAD_H = 14, LABEL_H = 7;
+  const ACCENT = [47, 125, 91];
+  const MAX_SIDE = 1600;
+
+  let items = [];
+  let pageIdx = 0;
+  let dragFrom = null;
+
+  const $ = (id) => document.getElementById(id);
+
+  function cfg() {
+    return {
+      cols: parseInt($("cols").value, 10),
+      rows: parseInt($("rows").value, 10),
+      title: $("title").value.trim() || "Rekap Bukti Transfer",
+      showNum: $("showNum").checked,
+      showHeader: $("showHeader").checked
+    };
+  }
+
+  function perPage() {
+    const c = cfg();
+    return c.cols * c.rows;
+  }
+
+  function pageCount() {
+    return Math.max(1, Math.ceil(items.length / perPage()));
+  }
+
+  function setStatus(msg, isError = false) {
+    const s = $("status");
+    s.textContent = msg;
+    s.className = "status" + (isError ? " error" : "");
+  }
+
+  function loadImage(file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => resolve({
+        url, img, name: file.name,
+        w: img.naturalWidth, h: img.naturalHeight
+      });
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        reject(new Error(file.name));
+      };
+      img.src = url;
+    });
+  }
+
+  async function addFiles(fileList) {
+    const all = [...fileList];
+    const images = all.filter(f => f.type.startsWith("image/"));
+    const skipped = all.length - images.length;
+    const failed = [];
+
+    for (const file of images) {
+      try {
+        items.push(await loadImage(file));
+      } catch (e) {
+        failed.push(e.message);
+      }
+      renderList();
+      renderPreview();
+    }
+
+    const parts = [];
+    if (skipped) parts.push(skipped + " file dilewati karena bukan gambar");
+    if (failed.length) parts.push(failed.length + " gambar nggak bisa dibuka, coba ubah ke PNG atau JPG");
+    if (images.length && !failed.length) parts.push(images.length + " gambar ditambahkan");
+    setStatus(parts.join(". ") + ".", failed.length > 0);
+  }
+
+  function moveItem(from, to) {
+    if (from === to || from < 0 || to < 0 || to >= items.length) return;
+    const [it] = items.splice(from, 1);
+    items.splice(to, 0, it);
+    renderList();
+    renderPreview();
+  }
+
+  function removeItem(i) {
+    URL.revokeObjectURL(items[i].url);
+    items.splice(i, 1);
+    const maxPage = pageCount() - 1;
+    if (pageIdx > maxPage) pageIdx = maxPage;
+    renderList();
+    renderPreview();
+  }
+
+  function clearAll() {
+    items.forEach(it => URL.revokeObjectURL(it.url));
+    items = [];
+    pageIdx = 0;
+    renderList();
+    renderPreview();
+    setStatus("Semua bukti sudah dihapus.");
+  }
+
+  function iconBtn(label, text, onClick, disabled) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = text;
+    b.setAttribute("aria-label", label);
+    b.disabled = !!disabled;
+    b.addEventListener("click", (e) => { e.stopPropagation(); onClick(); });
+    return b;
+  }
+
+  function renderList() {
+    const list = $("list");
+    list.innerHTML = "";
+    $("count").textContent = items.length + " bukti";
+
+    items.forEach((it, i) => {
+      const li = document.createElement("li");
+      li.draggable = true;
+      li.tabIndex = 0;
+      li.dataset.index = i;
+
+      const pill = document.createElement("span");
+      pill.className = "num-pill";
+      pill.textContent = String(i + 1);
+
+      const thumb = document.createElement("img");
+      thumb.className = "thumb";
+      thumb.src = it.url;
+      thumb.alt = "";
+
+      const name = document.createElement("span");
+      name.className = "fname";
+      name.textContent = it.name;
+      name.title = it.name;
+
+      const btns = document.createElement("div");
+      btns.className = "row-btns";
+      btns.append(
+        iconBtn("Naikkan urutan " + it.name, "↑", () => moveItem(i, i - 1), i === 0),
+        iconBtn("Turunkan urutan " + it.name, "↓", () => moveItem(i, i + 1), i === items.length - 1),
+        iconBtn("Hapus " + it.name, "✕", () => removeItem(i), false)
+      );
+
+      li.append(pill, thumb, name, btns);
+
+      li.addEventListener("dragstart", (e) => {
+        dragFrom = i;
+        li.classList.add("dragging");
+        e.dataTransfer.effectAllowed = "move";
+        e.dataTransfer.setData("text/plain", String(i));
+      });
+      li.addEventListener("dragend", () => {
+        li.classList.remove("dragging");
+        document.querySelectorAll(".drop-target").forEach(n => n.classList.remove("drop-target"));
+      });
+      li.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        li.classList.add("drop-target");
+      });
+      li.addEventListener("dragleave", () => li.classList.remove("drop-target"));
+      li.addEventListener("drop", (e) => {
+        e.preventDefault();
+        li.classList.remove("drop-target");
+        if (dragFrom !== null) moveItem(dragFrom, i);
+        dragFrom = null;
+      });
+      li.addEventListener("keydown", (e) => {
+        if (e.altKey && e.key === "ArrowUp") { e.preventDefault(); moveItem(i, i - 1); }
+        if (e.altKey && e.key === "ArrowDown") { e.preventDefault(); moveItem(i, i + 1); }
+      });
+
+      list.appendChild(li);
+    });
+  }
+
+  function renderPreview() {
+    const c = cfg();
+    const per = perPage();
+    const total = pageCount();
+    pageIdx = Math.min(Math.max(pageIdx, 0), total - 1);
+
+    $("pageInfo").textContent = items.length ? `Hal ${pageIdx + 1} / ${total}` : "Belum ada gambar";
+    $("prev").disabled = pageIdx <= 0 || !items.length;
+    $("next").disabled = pageIdx >= total - 1 || !items.length;
+
+    const sheet = $("sheet");
+    sheet.innerHTML = "";
+
+    if (!items.length) {
+      const e = document.createElement("div");
+      e.className = "empty-sheet";
+      e.textContent = "Pratinjau muncul di sini begitu lu masukin screenshot.";
+      sheet.appendChild(e);
+      return;
+    }
+
+    if (c.showHeader) {
+      const head = document.createElement("div");
+      head.className = "sheet-head";
+      const t = document.createElement("span");
+      t.textContent = c.title;
+      const p = document.createElement("span");
+      p.textContent = `Halaman ${pageIdx + 1} dari ${total}`;
+      head.append(t, p);
+      sheet.appendChild(head);
+    }
+
+    const grid = document.createElement("div");
+    grid.className = "sheet-grid";
+    grid.style.gridTemplateColumns = `repeat(${c.cols}, 1fr)`;
+    grid.style.gridTemplateRows = `repeat(${c.rows}, 1fr)`;
+
+    for (let slot = 0; slot < per; slot++) {
+      const idx = pageIdx * per + slot;
+      const cell = document.createElement("div");
+      cell.className = "cell";
+      if (idx < items.length) {
+        const img = document.createElement("img");
+        img.src = items[idx].url;
+        img.alt = "";
+        cell.appendChild(img);
+        if (c.showNum) {
+          const b = document.createElement("span");
+          b.className = "badge";
+          b.textContent = String(idx + 1);
+          cell.appendChild(b);
+        }
+      } else {
+        cell.classList.add("empty");
+      }
+      grid.appendChild(cell);
+    }
+    sheet.appendChild(grid);
+  }
+
+  function layoutGeometry(c) {
+    const headH = c.showHeader ? HEAD_H : 0;
+    const top = MARGIN + headH;
+    const cellW = (PAGE_W - 2 * MARGIN - (c.cols - 1) * GAP) / c.cols;
+    const cellH = (PAGE_H - top - MARGIN - (c.rows - 1) * GAP) / c.rows;
+    return { headH, top, cellW, cellH };
+  }
+
+  function toJpeg(it) {
+    const scale = Math.min(1, MAX_SIDE / Math.max(it.w, it.h));
+    const w = Math.max(1, Math.round(it.w * scale));
+    const h = Math.max(1, Math.round(it.h * scale));
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillRect(0, 0, w, h);
+    ctx.drawImage(it.img, 0, 0, w, h);
+    return { data: canvas.toDataURL("image/jpeg", 0.85), w, h };
+  }
+
+  function drawHeader(doc, c, pageNo, total) {
+    doc.setTextColor(23, 34, 30);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(12);
+    doc.text(c.title, MARGIN, MARGIN + 6);
+
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(9);
+    doc.setTextColor(95, 107, 102);
+    doc.text(`Halaman ${pageNo + 1} dari ${total}`, PAGE_W - MARGIN, MARGIN + 6, { align: "right" });
+
+    doc.setDrawColor(211, 217, 212);
+    doc.setLineWidth(0.2);
+    doc.line(MARGIN, MARGIN + 9, PAGE_W - MARGIN, MARGIN + 9);
+  }
+
+  async function buildPdf() {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit: "mm", format: "a4", orientation: "portrait" });
+    const c = cfg();
+    const per = perPage();
+    const total = pageCount();
+    const g = layoutGeometry(c);
+
+    for (let i = 0; i < items.length; i++) {
+      const pageNo = Math.floor(i / per);
+      const slot = i % per;
+
+      if (slot === 0) {
+        if (pageNo > 0) doc.addPage();
+        if (c.showHeader) drawHeader(doc, c, pageNo, total);
+      }
+
+      const col = slot % c.cols;
+      const row = Math.floor(slot / c.cols);
+      const x = MARGIN + col * (g.cellW + GAP);
+      const y = g.top + row * (g.cellH + GAP);
+
+      doc.setDrawColor(200, 206, 201);
+      doc.setLineWidth(0.25);
+      doc.rect(x, y, g.cellW, g.cellH);
+
+      const imgX = x + 2;
+      const imgY = y + LABEL_H;
+      const boxW = g.cellW - 4;
+      const boxH = g.cellH - LABEL_H - 2;
+
+      setStatus(`Menyusun bukti ${i + 1} dari ${items.length}...`);
+      const jpg = toJpeg(items[i]);
+      const s = Math.min(boxW / jpg.w, boxH / jpg.h);
+      const dw = jpg.w * s;
+      const dh = jpg.h * s;
+      const ix = imgX + (boxW - dw) / 2;
+      const iy = imgY + (boxH - dh) / 2;
+      doc.addImage(jpg.data, "JPEG", ix, iy, dw, dh);
+
+      if (c.showNum) {
+        const label = String(i + 1);
+        const pillW = 5 + (label.length - 1) * 2.5 + 2;
+        doc.setFillColor(...ACCENT);
+        doc.roundedRect(x + 1.5, y + 1.2, pillW, 4.6, 1, 1, "F");
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(8);
+        doc.setTextColor(255, 255, 255);
+        doc.text(label, x + 1.5 + pillW / 2, y + 4.5, { align: "center" });
+      }
+    }
+
+    return doc.output("blob");
+  }
+
+  async function saveBlob(blob, filename) {
+    try {
+      const dl = window.claude && claude.use ? await claude.use("downloads") : null;
+      if (!dl) {
+        return { ok: false, msg: "Download belum bisa dipakai di tampilan ini. Buka halaman ini di browser untuk nyimpen PDF." };
+      }
+      await dl.save({ filename, data: blob });
+      return { ok: true };
+    } catch (err) {
+      const map = {
+        declined: "Penyimpanan dibatalin. PDF belum tersimpan.",
+        rate_limited: "Tunggu sebentar, lalu coba lagi.",
+        too_large: "PDF kebesaran. Kurangi jumlah bukti atau kolom, lalu coba lagi.",
+        host_unavailable: "Aplikasi ini belum bisa nyimpen file. Buka di browser atau komputer."
+      };
+      return { ok: false, msg: map[err && err.code] || "Belum bisa nyimpen PDF di sini. Coba buka di browser." };
+    }
+  }
+
+  async function onExport() {
+    const btn = $("export");
+    if (!items.length) { setStatus("Masukin screenshot dulu ya.", true); return; }
+    if (!window.jspdf) { setStatus("Library PDF belum kemuat. Refresh halaman lalu coba lagi.", true); return; }
+
+    btn.disabled = true;
+    try {
+      const blob = await buildPdf();
+      const date = new Date().toISOString().slice(0, 10);
+      const filename = `rekap-bukti-transfer-${date}.pdf`;
+      setStatus("PDF siap. Konfirmasi penyimpanan di layar lu.");
+      const res = await saveBlob(blob, filename);
+      setStatus(res.ok ? "PDF tersimpan ✅" : res.msg, !res.ok);
+    } catch (e) {
+      setStatus("Gagal bikin PDF: " + (e && e.message ? e.message : "error tidak dikenal"), true);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  // Drop zone
+  const drop = $("drop");
+  const fileInput = $("file");
+  drop.addEventListener("click", () => fileInput.click());
+  drop.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileInput.click(); }
+  });
+  drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("over"); });
+  drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+  drop.addEventListener("drop", (e) => {
+    e.preventDefault();
+    drop.classList.remove("over");
+    if (e.dataTransfer.files.length) addFiles(e.dataTransfer.files);
+  });
+  fileInput.addEventListener("change", () => {
+    addFiles(fileInput.files);
+    fileInput.value = "";
+  });
+
+  // Cegah browser buka file yang dilepas di luar drop zone
+  window.addEventListener("dragover", (e) => e.preventDefault());
+  window.addEventListener("drop", (e) => {
+    e.preventDefault();
+    if (!drop.contains(e.target) && e.dataTransfer && e.dataTransfer.files.length) {
+      addFiles(e.dataTransfer.files);
+    }
+  });
+
+  $("clear").addEventListener("click", clearAll);
+  $("export").addEventListener("click", onExport);
+  $("prev").addEventListener("click", () => { pageIdx--; renderPreview(); });
+  $("next").addEventListener("click", () => { pageIdx++; renderPreview(); });
+
+  ["cols", "rows", "title", "showNum", "showHeader"].forEach(id => {
+    $(id).addEventListener("input", () => { pageIdx = 0; renderPreview(); });
+    $(id).addEventListener("change", () => { pageIdx = 0; renderPreview(); });
+  });
+
+  renderList();
+  renderPreview();
+</script>
+</body>
+</html>
