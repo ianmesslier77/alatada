@@ -199,50 +199,50 @@
 
   const TOOLS = [
     // Jualan & Keuangan
-    { group: "jualan", file: "Kalkulator HPP & Margin Seller.html",
+    { group: "jualan", file: "margin-calculator.html",
       id: { title: "Kalkulator HPP & Margin", desc: "Hitung profit bersih per pcs untuk Shopee dan TikTok Shop." },
-      en: { title: "COGS & Margin Calculator", desc: "Work out net profit per item for Shopee and TikTok Shop." } },
-    { group: "jualan", file: "patungan.html",
+      en: { title: "Margin Calculator", desc: "Calculate profit and margin for Shopee & TikTok sellers." } },
+    { group: "jualan", file: "bill-splitter.html",
       id: { title: "Patungan & Bagi Tagihan", desc: "Bagi tagihan nongkrong lengkap dengan pajak, service, dan rekap buat WhatsApp." },
-      en: { title: "Split the Bill", desc: "Split a group bill with tax and service, plus a summary for WhatsApp." } },
+      en: { title: "Bill Splitter", desc: "Split group bills with tax and service, and share a recap." } },
 
     // Dokumen & Bukti
     { group: "dokumen", file: "rekapstruk.html",
       id: { title: "Rekap Struk", desc: "Susun struk atau bukti transfer jadi satu PDF yang rapi." },
-      en: { title: "Receipt Recap", desc: "Arrange receipts or transfer proofs into one clean PDF." } },
-    { group: "dokumen", file: "Penggabung & Perapi Bukti Transfer ke PDF.html",
+      en: { title: "Receipt Recap", desc: "Combine receipts and transfer proofs into one neat PDF." } },
+    { group: "dokumen", file: "transfer-pdf.html",
       id: { title: "Bukti Transfer ke PDF", desc: "Gabungkan screenshot bukti transfer dengan nomor urut." },
-      en: { title: "Transfer Proof to PDF", desc: "Merge transfer screenshots into a numbered PDF." } },
-    { group: "dokumen", file: "gabung-pdf.html",
+      en: { title: "Transfer PDF", desc: "Merge bank transfer screenshots into a numbered PDF." } },
+    { group: "dokumen", file: "merge-pdf.html",
       id: { title: "Gabung PDF", desc: "Gabungkan beberapa file PDF jadi satu." },
-      en: { title: "Merge PDF", desc: "Combine several PDF files into one." } },
-    { group: "dokumen", file: "watermark.html",
+      en: { title: "Merge PDF", desc: "Combine multiple PDF files into one document." } },
+    { group: "dokumen", file: "watermark-tool.html",
       id: { title: "Watermark Dokumen", desc: "Tempel watermark di foto KTP atau dokumen sensitif." },
-      en: { title: "Document Watermark", desc: "Add a watermark to ID photos or sensitive documents." } },
+      en: { title: "Watermark Tool", desc: "Add a diagonal watermark to IDs and sensitive documents." } },
 
     // Foto & Desain
-    { group: "foto", file: "kompres-foto.html",
+    { group: "foto", file: "photo-compressor.html",
       id: { title: "Kompres Foto", desc: "Kecilin ukuran foto biar gampang dikirim." },
-      en: { title: "Photo Compressor", desc: "Shrink photo file sizes so they're easy to send." } },
-    { group: "foto", file: "exif-remover.html",
+      en: { title: "Photo Compressor", desc: "Shrink photos to a target file size for easy sharing." } },
+    { group: "foto", file: "metadata-remover.html",
       id: { title: "Penghapus Metadata Foto", desc: "Cek dan hapus lokasi GPS serta info kamera dari foto." },
-      en: { title: "Photo Metadata Remover", desc: "Check and remove GPS location and camera info from photos." } },
-    { group: "foto", file: "Pengecek Kontras Warna.html",
+      en: { title: "Metadata Remover", desc: "Check and strip GPS location and camera info from photos." } },
+    { group: "foto", file: "contrast-checker.html",
       id: { title: "Pengecek Kontras Warna", desc: "Cek apakah kombinasi warna teks dan latar udah kebaca." },
-      en: { title: "Color Contrast Checker", desc: "Check whether text and background colors are readable." } },
+      en: { title: "Contrast Checker", desc: "Check text and background color contrast against WCAG rules." } },
 
     // Teks & Komunikasi
-    { group: "teks", file: "Pembersih & Perapih Teks.html",
+    { group: "teks", file: "text-cleaner.html",
       id: { title: "Pembersih & Perapih Teks", desc: "Rapiin spasi, tanda baca, dan gaya huruf dalam sekali klik." },
-      en: { title: "Text Cleaner", desc: "Tidy spacing, punctuation, and letter case in one click." } },
-    { group: "teks", file: "link-wa.html",
+      en: { title: "Text Cleaner", desc: "Fix extra spaces, punctuation, and letter case in one click." } },
+    { group: "teks", file: "whatsapp-link.html",
       id: { title: "Link WA & QR Code", desc: "Bikin link chat WhatsApp dan QR code siap pakai." },
-      en: { title: "WhatsApp Link & QR Code", desc: "Create WhatsApp chat links and QR codes." } },
+      en: { title: "WhatsApp Link", desc: "Generate WhatsApp chat links and QR codes you can share." } },
 
     // Developer
     { group: "dev", file: "json-base64.html",
       id: { title: "JSON & Base64", desc: "Rapihin dan validasi JSON, plus konversi Base64." },
-      en: { title: "JSON & Base64", desc: "Format and validate JSON, plus Base64 conversion." } }
+      en: { title: "JSON & Base64", desc: "Format, validate, minify JSON and convert text to Base64." } }
   ];
 
   let lang = (navigator.language || "id").toLowerCase().startsWith("en") ? "en" : "id";
