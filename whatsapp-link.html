@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WhatsApp Link — Free Online &amp; 100% Client-Side | Alatada</title>
+<meta name="description" content="Generate WhatsApp chat links and QR codes you can share. 100% private in your browser with zero server uploads. Fast, free, and no signup required.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root {
+    --paper: #EEF1EC; --card: #FBFCFA; --ink: #1B1F2A; --muted: #5B6270;
+    --line: #D5DBD2; --field: #F4F6F3; --accent: #15803D; --accent-ink: #FFFFFF;
+    --radius: 14px; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #12151C; --card: #1A1E27; --ink: #EDF0F5; --muted: #A3ABBA;
+      --line: #2C3340; --field: #151921; --accent: #4ADE80; --accent-ink: #12151C;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #12151C; --card: #1A1E27; --ink: #EDF0F5; --muted: #A3ABBA;
+    --line: #2C3340; --field: #151921; --accent: #4ADE80; --accent-ink: #12151C;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans", system-ui, sans-serif; }
+  .wrap { max-width: 780px; margin: 0 auto; padding: 24px 20px 56px; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding-bottom: 18px; border-bottom: 1px solid var(--line); margin-bottom: 24px; flex-wrap: wrap; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 38px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-family: "IBM Plex Sans", sans-serif; font-weight: 600; font-size: 0.86rem; text-decoration: none; cursor: pointer; }
+  .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .btn:focus-visible, input:focus-visible, textarea:focus-visible, .chip:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  h1 { margin: 0 0 8px; font: 700 clamp(1.5rem, 4vw, 2.1rem) "Space Grotesk", sans-serif; letter-spacing: -0.02em; }
+  .sub { margin: 0 0 22px; color: var(--muted); font-size: 0.95rem; line-height: 1.5; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; }
+  label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; }
+  input, textarea { width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--field); color: var(--ink); font: inherit; font-size: 0.92rem; margin-bottom: 14px; }
+  textarea { min-height: 92px; resize: vertical; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+  .chip { padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--field); color: var(--muted); font-size: 0.78rem; cursor: pointer; font-family: "IBM Plex Sans", sans-serif; }
+  .chip:hover { color: var(--ink); border-color: var(--accent); }
+  .result-box { padding: 12px; border-radius: 10px; background: var(--field); border: 1px solid var(--line); font: 500 0.84rem "IBM Plex Mono", monospace; word-break: break-all; margin-bottom: 12px; }
+  .btn-group { display: flex; flex-wrap: wrap; gap: 8px; }
+  .qr-wrap { display: inline-block; padding: 14px; background: #FFFFFF; border-radius: 12px; border: 1px solid var(--line); margin: 12px 0; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <a href="index.html" class="btn" id="backBtn"></a>
+    <div style="display:flex; gap:8px; flex-wrap:wrap">
+      <button type="button" class="btn" id="langBtn"></button>
+      <button type="button" class="btn" id="themeBtn"></button>
+    </div>
+  </header>
+
+  <h1 id="ttl"></h1>
+  <p class="sub" id="sub"></p>
+
+  <div class="panel">
+    <label for="phone" id="lblPhone"></label>
+    <div style="display:flex; gap:8px; margin-bottom:6px;">
+      <select id="cc" aria-label="" style="flex:0 0 190px; max-width:48%; height:42px; padding:0 10px; border-radius:10px; border:1px solid var(--line); background:var(--field); color:var(--ink); font:inherit; font-size:0.9rem;"></select>
+      <input type="tel" id="phone" value="081234567890" style="flex:1; min-width:0; margin-bottom:0;">
+    </div>
+    <div id="hintPhone" style="font-size:0.78rem; color:var(--muted); margin:0 0 14px; line-height:1.4;"></div>
+
+    <label for="msg" id="lblMsg"></label>
+    <textarea id="msg"></textarea>
+
+    <div class="chips">
+      <button type="button" class="chip" data-key="chipStock"></button>
+      <button type="button" class="chip" data-key="chipOrder"></button>
+      <button type="button" class="chip" data-key="chipCatalog"></button>
+    </div>
+
+    <label id="lblLink"></label>
+    <div class="result-box" id="resultUrl"></div>
+
+    <div class="btn-group">
+      <button type="button" class="btn primary" id="copyBtn"></button>
+      <a href="#" target="_blank" rel="noopener" class="btn" id="testBtn"></a>
+    </div>
+  </div>
+
+  <div class="panel" style="text-align:center;">
+    <strong style="display:block;font-size:0.95rem;" id="qrTitle"></strong>
+    <div class="qr-wrap" id="qrcode"></div>
+    <div>
+      <button type="button" class="btn" id="dlQrBtn"></button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const I18N = {
+    id: {
+      back: "← Semua Alat",
+      lang: "English",
+      theme: "🌓 Tema",
+      title: "💬 Generator Link WhatsApp & QR",
+      sub: "Bikin link chat otomatis tanpa perlu simpan nomor dulu. Tinggal tempel di bio IG, TikTok, atau cetak QR Code-nya buat meja kasir.",
+      lblPhone: "Nomor WhatsApp",
+      lblCc: "Kode negara",
+      hintPhone: "Awali dengan 0 untuk nomor lokal, lalu pilih kode negara. Untuk nomor luar negeri, pilih kode negaranya atau ketik + dan kode negara langsung di kolom nomor.",
+      lblMsg: "Teks Pesan Pembuka (Opsional)",
+      phMsg: "Tulis pesan otomatis di sini...",
+      defaultMsg: "Halo kak, saya mau tanya info produknya dong!",
+      chipStock: "+ Tanya Stok",
+      chipOrder: "+ Format Order",
+      chipCatalog: "+ Minta Katalog",
+      textStock: "Halo kak, apakah stok produk ini masih ready?",
+      textOrder: "Halo admin, saya mau order. Format pemesanannya gimana ya?",
+      textCatalog: "Halo kak, boleh minta daftar harga / katalog terbarunya?",
+      lblLink: "Link WhatsApp Siap Pakai",
+      copy: "📋 Salin Link",
+      copied: "✅ Tersalin!",
+      copyFail: "Gagal menyalin otomatis, silakan salin manual dari kotak link.",
+      test: "↗️ Tes Buka WA",
+      qrTitle: "QR Code WhatsApp Otomatis",
+      dlQr: "⬇️ Download Gambar QR (PNG)"
+    },
+    en: {
+      back: "← All Tools",
+      lang: "Bahasa Indonesia",
+      theme: "🌓 Theme",
+      title: "💬 WhatsApp Link & QR Generator",
+      sub: "Create a chat link instantly, no need to save the number first. Paste it in your IG or TikTok bio, or print the QR code for your counter.",
+      lblPhone: "WhatsApp number",
+      lblCc: "Country code",
+      hintPhone: "Start with 0 for a local number, then pick the country code. For international numbers, pick the country or type + and the country code straight into the number field.",
+      lblMsg: "Opening message (optional)",
+      phMsg: "Type an automatic message here...",
+      defaultMsg: "Hi! I'd like to ask about your product, please.",
+      chipStock: "+ Ask stock",
+      chipOrder: "+ Order format",
+      chipCatalog: "+ Request catalog",
+      textStock: "Hi, is this product still in stock?",
+      textOrder: "Hi, I'd like to order. What's the order format?",
+      textCatalog: "Hi, could I get your latest price list or catalog?",
+      lblLink: "Ready-to-use WhatsApp link",
+      copy: "📋 Copy link",
+      copied: "✅ Copied!",
+      copyFail: "Couldn't copy automatically. Please copy the link manually from the box.",
+      test: "↗️ Test open WhatsApp",
+      qrTitle: "Automatic WhatsApp QR Code",
+      dlQr: "⬇️ Download QR image (PNG)"
+    }
+  };
+
+  let lang = (navigator.language || "id").toLowerCase().startsWith("id") ? "id" : "en";
+  const T = (key) => I18N[lang][key] ?? I18N.en[key] ?? key;
+
+  const $ = (id) => document.getElementById(id);
+  const phoneInput = $("phone");
+  const msgInput = $("msg");
+  const resultUrl = $("resultUrl");
+  const copyBtn = $("copyBtn");
+  const testBtn = $("testBtn");
+  const qrContainer = $("qrcode");
+  const dlQrBtn = $("dlQrBtn");
+
+  const COUNTRIES = [
+    ["62", { id: "Indonesia", en: "Indonesia" }],
+    ["60", { id: "Malaysia", en: "Malaysia" }],
+    ["65", { id: "Singapura", en: "Singapore" }],
+    ["61", { id: "Australia", en: "Australia" }],
+    ["1", { id: "Amerika Serikat / Kanada", en: "USA / Canada" }],
+    ["44", { id: "Inggris", en: "United Kingdom" }],
+    ["91", { id: "India", en: "India" }],
+    ["81", { id: "Jepang", en: "Japan" }],
+    ["82", { id: "Korea Selatan", en: "South Korea" }],
+    ["966", { id: "Arab Saudi", en: "Saudi Arabia" }]
+  ];
+
+  function buildCc() {
+    const sel = $("cc");
+    const prev = sel.value || "62";
+    sel.innerHTML = "";
+    COUNTRIES.forEach(([code, name]) => {
+      const o = document.createElement("option");
+      o.value = code;
+      o.textContent = `+${code} ${name[lang]}`;
+      sel.appendChild(o);
+    });
+    sel.value = prev;
+    sel.setAttribute("aria-label", T("lblCc"));
+  }
+
+  // + di depan = nomor internasional, dipakai apa adanya.
+  // 0 di depan = nomor lokal, angka 0 diganti kode negara.
+  function formatPhone(raw) {
+    const trimmed = raw.trim();
+    const digits = trimmed.replace(/\D/g, "");
+    if (!digits) return "";
+    if (trimmed.startsWith("+")) return digits;
+    const cc = $("cc").value;
+    if (digits.startsWith("0")) return cc + digits.slice(1);
+    if (digits.startsWith(cc)) return digits;
+    return cc + digits;
+  }
+
+  function updateLink() {
+    const cleanPhone = formatPhone(phoneInput.value);
+    const text = msgInput.value.trim();
+    const base = cleanPhone ? `https://wa.me/${cleanPhone}` : "https://wa.me/";
+    const fullUrl = text ? `${base}?text=${encodeURIComponent(text)}` : base;
+
+    resultUrl.textContent = fullUrl;
+    testBtn.href = fullUrl;
+
+    qrContainer.innerHTML = "";
+    if (typeof QRCode !== "undefined") {
+      new QRCode(qrContainer, {
+        text: fullUrl,
+        width: 180,
+        height: 180,
+        colorDark: "#1B1F2A",
+        colorLight: "#FFFFFF",
+        correctLevel: QRCode.CorrectLevel.M
+      });
+    }
+  }
+
+  function applyStatic() {
+    document.documentElement.lang = lang;
+    document.title = lang === "id"
+      ? "Generator Link WhatsApp & QR"
+      : "WhatsApp Link & QR Generator";
+    $("backBtn").textContent = T("back");
+    $("langBtn").textContent = T("lang");
+    $("langBtn").setAttribute("aria-label", lang === "id" ? "Switch to English" : "Ganti ke Bahasa Indonesia");
+    $("themeBtn").textContent = T("theme");
+    $("ttl").textContent = T("title");
+    $("sub").textContent = T("sub");
+    $("lblPhone").textContent = T("lblPhone");
+    $("hintPhone").textContent = T("hintPhone");
+    buildCc();
+    $("lblMsg").textContent = T("lblMsg");
+    msgInput.placeholder = T("phMsg");
+    $("lblLink").textContent = T("lblLink");
+    copyBtn.textContent = T("copy");
+    testBtn.textContent = T("test");
+    $("qrTitle").textContent = T("qrTitle");
+    dlQrBtn.textContent = T("dlQr");
+
+    document.querySelectorAll(".chip").forEach(chip => {
+      const key = chip.dataset.key;
+      chip.textContent = T(key);
+      chip.dataset.text = T(key.replace("chip", "text"));
+    });
+  }
+
+  // Teks pesan default ikut berganti selama belum diubah pengguna
+  function setLanguage(next) {
+    const prevDefault = I18N[lang].defaultMsg;
+    if (!msgInput.value.trim() || msgInput.value === prevDefault) {
+      msgInput.value = I18N[next].defaultMsg;
+    }
+    lang = next;
+    applyStatic();
+    updateLink();
+  }
+
+  phoneInput.addEventListener("input", updateLink);
+  $("cc").addEventListener("change", updateLink);
+  msgInput.addEventListener("input", updateLink);
+
+  document.querySelectorAll(".chip").forEach(chip => {
+    chip.addEventListener("click", () => {
+      msgInput.value = chip.dataset.text;
+      updateLink();
+    });
+  });
+
+  copyBtn.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(resultUrl.textContent);
+      const old = copyBtn.textContent;
+      copyBtn.textContent = T("copied");
+      setTimeout(() => copyBtn.textContent = T("copy"), 1800);
+    } catch (e) {
+      alert(T("copyFail"));
+    }
+  });
+
+  dlQrBtn.addEventListener("click", () => {
+    const canvas = qrContainer.querySelector("canvas");
+    const img = qrContainer.querySelector("img");
+    const url = canvas ? canvas.toDataURL("image/png") : (img ? img.src : "");
+    if (!url) return;
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "qr-whatsapp.png";
+    a.click();
+  });
+
+  $("langBtn").addEventListener("click", () => setLanguage(lang === "id" ? "en" : "id"));
+
+  // Tema
+  const themeBtn = $("themeBtn");
+  const root = document.documentElement;
+  const savedTheme = localStorage.getItem("theme");
+  if (savedTheme) root.setAttribute("data-theme", savedTheme);
+  themeBtn.addEventListener("click", () => {
+    const isDark = root.getAttribute("data-theme") === "dark" ||
+      (!root.hasAttribute("data-theme") && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    const next = isDark ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    localStorage.setItem("theme", next);
+  });
+
+  // Teks default sesuai bahasa awal
+  if (lang === "en") msgInput.value = I18N.en.defaultMsg;
+  else msgInput.value = I18N.id.defaultMsg;
+
+  applyStatic();
+  updateLink();
+</script>
+</body>
+</html>

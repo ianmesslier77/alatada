@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Photo Compressor — Free Online &amp; 100% Client-Side | Alatada</title>
+<meta name="description" content="Shrink photos to a target file size for easy sharing. 100% private in your browser with zero server uploads. Fast, free, and no signup required.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #EEF1EC; --card: #FBFCFA; --ink: #1B1F2A; --muted: #5B6270;
+    --line: #D5DBD2; --field: #F4F6F3; --accent: #137A4B; --accent-ink: #FFFFFF;
+    --radius: 14px; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #12151C; --card: #1A1E27; --ink: #EDF0F5; --muted: #A3ABBA;
+      --line: #2C3340; --field: #151921; --accent: #4ADE9A; --accent-ink: #12151C;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #12151C; --card: #1A1E27; --ink: #EDF0F5; --muted: #A3ABBA;
+    --line: #2C3340; --field: #151921; --accent: #4ADE9A; --accent-ink: #12151C;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans", system-ui, sans-serif; }
+  .wrap { max-width: 780px; margin: 0 auto; padding: 24px 20px 56px; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding-bottom: 18px; border-bottom: 1px solid var(--line); margin-bottom: 24px; flex-wrap: wrap; }
+  .topbar .group { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 38px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-family: "IBM Plex Sans", sans-serif; font-weight: 600; font-size: 0.86rem; text-decoration: none; cursor: pointer; }
+  .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); width: 100%; height: 44px; font-size: 0.95rem; }
+  .btn:focus-visible, select:focus-visible, input:focus-visible, .preset-btn:focus-visible, .dropzone:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  h1 { margin: 0 0 8px; font: 700 clamp(1.5rem, 4vw, 2.1rem) "Space Grotesk", sans-serif; letter-spacing: -0.02em; }
+  .sub { margin: 0 0 22px; color: var(--muted); font-size: 0.95rem; line-height: 1.5; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; }
+  .dropzone { border: 2px dashed var(--line); border-radius: 12px; padding: 28px 16px; text-align: center; cursor: pointer; background: var(--field); transition: border-color .15s; }
+  .dropzone:hover { border-color: var(--accent); }
+  .presets { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 18px; }
+  .preset-btn { padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--field); color: var(--ink); font: 600 0.8rem "IBM Plex Mono", monospace; cursor: pointer; }
+  .preset-btn.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .row { display: grid; grid-template-columns: 1fr; gap: 14px; margin-bottom: 16px; }
+  @media (min-width: 560px) { .row { grid-template-columns: 1fr 1fr; } }
+  label { display: block; font-size: 0.84rem; font-weight: 600; margin-bottom: 6px; }
+  select, input[type="range"] { width: 100%; }
+  select { height: 40px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--field); color: var(--ink); font: inherit; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; background: var(--field); border: 1px solid var(--line); border-radius: 12px; padding: 14px; text-align: center; margin-bottom: 16px; }
+  .stats span { display: block; font-size: 0.75rem; color: var(--muted); }
+  .stats strong { font: 700 1rem "IBM Plex Mono", monospace; }
+  .preview-img { max-width: 100%; max-height: 300px; border-radius: 10px; border: 1px solid var(--line); display: block; margin: 0 auto 16px; object-fit: contain; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <a href="index.html" class="btn" id="backBtn"></a>
+    <div class="group">
+      <button type="button" class="btn" id="langBtn"></button>
+      <button type="button" class="btn" id="themeBtn"></button>
+    </div>
+  </header>
+
+  <h1 id="ttl"></h1>
+  <p class="sub" id="sub"></p>
+
+  <div class="panel">
+    <input type="file" id="fileInput" accept="image/*" hidden>
+    <div class="dropzone" id="dropzone" tabindex="0" role="button">
+      <div style="font-size:2rem;margin-bottom:6px;">📸</div>
+      <strong id="dropMain"></strong>
+      <div style="font-size:0.82rem;color:var(--muted);margin-top:4px;" id="dropSub"></div>
+    </div>
+  </div>
+
+  <div class="panel" id="editorPanel" style="display:none;">
+    <label id="presetLabel"></label>
+    <div class="presets">
+      <button type="button" class="preset-btn active" data-target="0" id="pManual"></button>
+      <button type="button" class="preset-btn" data-target="190" id="p200"></button>
+      <button type="button" class="preset-btn" data-target="480" id="p500"></button>
+      <button type="button" class="preset-btn" data-target="950" id="p1mb"></button>
+    </div>
+
+    <div class="row">
+      <div>
+        <label for="qualityRange"><span id="qLabel"></span> <span id="qVal">75%</span></label>
+        <input type="range" id="qualityRange" min="10" max="95" value="75">
+      </div>
+      <div>
+        <label for="maxWidth" id="widthLabel"></label>
+        <select id="maxWidth">
+          <option value="0" id="w0"></option>
+          <option value="1920" id="w1920"></option>
+          <option value="1280" selected id="w1280"></option>
+          <option value="800" id="w800"></option>
+        </select>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div><span id="stOrig"></span><strong id="origSize">-</strong></div>
+      <div><span id="stNew"></span><strong id="newSize" style="color:var(--accent);">-</strong></div>
+      <div><span id="stSaved"></span><strong id="savedPct">-</strong></div>
+    </div>
+
+    <img id="preview" class="preview-img" alt="">
+    <a id="downloadBtn" class="btn primary" download="foto-kompres.jpg"></a>
+  </div>
+</div>
+
+<script>
+  const I18N = {
+    id: {
+      back: "← Semua Alat",
+      lang: "English",
+      theme: "🌓 Tema",
+      title: "🗜️ Kompres & Perkecil Ukuran Foto",
+      sub: "Kecilkan ukuran foto JPG/PNG/WebP langsung di HP tanpa upload ke server. Cocok buat syarat upload dokumen CPNS, BUMN, atau lamaran kerja.",
+      dropMain: "Ketuk untuk pilih foto dari galeri",
+      dropSub: "Mendukung JPG, PNG, WebP · Proses 100% lokal",
+      presetLabel: "Target Otomatis (Sekali Klik)",
+      pManual: "Manual",
+      p200: "Maks 200 KB",
+      p500: "Maks 500 KB",
+      p1mb: "Maks 1 MB",
+      qLabel: "Kualitas JPG:",
+      widthLabel: "Lebar Maksimal",
+      w0: "Ukuran Asli",
+      w1920: "1920 px (Full HD)",
+      w1280: "1280 px (Standar Dokumen)",
+      w800: "800 px (Ringan)",
+      stOrig: "Ukuran Asli",
+      stNew: "Hasil Kompres",
+      stSaved: "Hemat",
+      previewAlt: "Preview hasil kompres",
+      download: "⬇️ Download Foto Hasil Kompres",
+      suffix: "-kompres"
+    },
+    en: {
+      back: "← All Tools",
+      lang: "Bahasa Indonesia",
+      theme: "🌓 Theme",
+      title: "🗜️ Compress & Shrink Photos",
+      sub: "Shrink JPG, PNG, or WebP photos right on your phone, with no server upload. Great for document uploads like job applications or government forms.",
+      dropMain: "Tap to choose a photo from your gallery",
+      dropSub: "Supports JPG, PNG, WebP · 100% processed locally",
+      presetLabel: "Automatic target (one tap)",
+      pManual: "Manual",
+      p200: "Max 200 KB",
+      p500: "Max 500 KB",
+      p1mb: "Max 1 MB",
+      qLabel: "JPG quality:",
+      widthLabel: "Max width",
+      w0: "Original size",
+      w1920: "1920 px (Full HD)",
+      w1280: "1280 px (Document standard)",
+      w800: "800 px (Light)",
+      stOrig: "Original size",
+      stNew: "Compressed",
+      stSaved: "Saved",
+      previewAlt: "Compressed preview",
+      download: "⬇️ Download compressed photo",
+      suffix: "-compressed"
+    }
+  };
+
+  let lang = (navigator.language || "id").toLowerCase().startsWith("id") ? "id" : "en";
+  const T = (key) => I18N[lang][key] ?? I18N.en[key] ?? key;
+  const $ = (id) => document.getElementById(id);
+
+  const fileInput = $("fileInput");
+  const dropzone = $("dropzone");
+  const editorPanel = $("editorPanel");
+  const qualityRange = $("qualityRange");
+  const qVal = $("qVal");
+  const maxWidthSel = $("maxWidth");
+  const origSizeEl = $("origSize");
+  const newSizeEl = $("newSize");
+  const savedPctEl = $("savedPct");
+  const preview = $("preview");
+  const downloadBtn = $("downloadBtn");
+  const presetBtns = [...document.querySelectorAll(".preset-btn")];
+
+  let loadedImg = null;
+  let originalBytes = 0;
+  let originalName = "foto";
+  let targetKB = 0;
+
+  function formatBytes(bytes) {
+    if (bytes < 1024) return bytes + " B";
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+    return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+  }
+
+  dropzone.addEventListener("click", () => fileInput.click());
+  dropzone.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileInput.click(); }
+  });
+
+  fileInput.addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    originalBytes = file.size;
+    originalName = file.name.replace(/\.[^/.]+$/, "");
+    origSizeEl.textContent = formatBytes(originalBytes);
+
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        loadedImg = img;
+        editorPanel.style.display = "block";
+        compressImage();
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  function renderDataUrl(quality, maxW) {
+    const canvas = document.createElement("canvas");
+    let w = loadedImg.width;
+    let h = loadedImg.height;
+    if (maxW > 0 && w > maxW) {
+      h = Math.round((h * maxW) / w);
+      w = maxW;
+    }
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillRect(0, 0, w, h);
+    ctx.drawImage(loadedImg, 0, 0, w, h);
+    return canvas.toDataURL("image/jpeg", quality);
+  }
+
+  function dataUrlBytes(dataUrl) {
+    const base64 = dataUrl.split(",")[1];
+    return Math.round((base64.length * 3) / 4);
+  }
+
+  function compressImage() {
+    if (!loadedImg) return;
+    const maxW = parseInt(maxWidthSel.value, 10);
+    const q = parseInt(qualityRange.value, 10) / 100;
+    let dataUrl = renderDataUrl(q, maxW);
+    let bytes = dataUrlBytes(dataUrl);
+
+    if (targetKB > 0) {
+      let tryQ = 0.9;
+      while (bytes > targetKB * 1024 && tryQ > 0.12) {
+        tryQ -= 0.08;
+        dataUrl = renderDataUrl(tryQ, maxW || 1600);
+        bytes = dataUrlBytes(dataUrl);
+      }
+      qualityRange.value = Math.round(tryQ * 100);
+      qVal.textContent = Math.round(tryQ * 100) + "%";
+    }
+
+    preview.src = dataUrl;
+    downloadBtn.href = dataUrl;
+    downloadBtn.download = `${originalName}${T("suffix")}.jpg`;
+    newSizeEl.textContent = formatBytes(bytes);
+    const diff = Math.max(0, Math.round(((originalBytes - bytes) / originalBytes) * 100));
+    savedPctEl.textContent = `-${diff}%`;
+  }
+
+  qualityRange.addEventListener("input", () => {
+    targetKB = 0;
+    presetBtns.forEach(b => b.classList.toggle("active", b.dataset.target === "0"));
+    qVal.textContent = qualityRange.value + "%";
+    compressImage();
+  });
+
+  maxWidthSel.addEventListener("change", compressImage);
+
+  presetBtns.forEach(btn => {
+    btn.addEventListener("click", () => {
+      presetBtns.forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      targetKB = parseInt(btn.dataset.target, 10);
+      compressImage();
+    });
+  });
+
+  function applyStatic() {
+    document.documentElement.lang = lang;
+    document.title = lang === "id"
+      ? "Kompres & Perkecil Ukuran Foto"
+      : "Compress & Shrink Photos";
+    $("backBtn").textContent = T("back");
+    $("langBtn").textContent = T("lang");
+    $("langBtn").setAttribute("aria-label", lang === "id" ? "Switch to English" : "Ganti ke Bahasa Indonesia");
+    $("themeBtn").textContent = T("theme");
+    $("ttl").textContent = T("title");
+    $("sub").textContent = T("sub");
+    $("dropMain").textContent = T("dropMain");
+    $("dropSub").textContent = T("dropSub");
+    dropzone.setAttribute("aria-label", T("dropMain"));
+    $("presetLabel").textContent = T("presetLabel");
+    $("pManual").textContent = T("pManual");
+    $("p200").textContent = T("p200");
+    $("p500").textContent = T("p500");
+    $("p1mb").textContent = T("p1mb");
+    $("qLabel").textContent = T("qLabel");
+    $("widthLabel").textContent = T("widthLabel");
+    $("w0").textContent = T("w0");
+    $("w1920").textContent = T("w1920");
+    $("w1280").textContent = T("w1280");
+    $("w800").textContent = T("w800");
+    $("stOrig").textContent = T("stOrig");
+    $("stNew").textContent = T("stNew");
+    $("stSaved").textContent = T("stSaved");
+    preview.alt = T("previewAlt");
+    downloadBtn.textContent = T("download");
+  }
+
+  $("langBtn").addEventListener("click", () => {
+    lang = lang === "id" ? "en" : "id";
+    applyStatic();
+    if (loadedImg) compressImage();
+  });
+
+  const themeBtn = $("themeBtn");
+  const root = document.documentElement;
+  const savedTheme = localStorage.getItem("theme");
+  if (savedTheme) root.setAttribute("data-theme", savedTheme);
+  themeBtn.addEventListener("click", () => {
+    const isDark = root.getAttribute("data-theme") === "dark" ||
+      (!root.hasAttribute("data-theme") && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    const next = isDark ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    localStorage.setItem("theme", next);
+  });
+
+  applyStatic();
+</script>
+</body>
+</html>

@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Merge PDF — Free Online &amp; 100% Client-Side | Alatada</title>
+<meta name="description" content="Combine multiple PDF files into one document. 100% private in your browser with zero server uploads. Fast, free, and no signup required.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<style>
+  :root {
+    --paper: #EEF1EC; --card: #FBFCFA; --ink: #1B1F2A; --muted: #5B6270;
+    --line: #D5DBD2; --field: #F4F6F3; --accent: #B42318; --accent-ink: #FFFFFF;
+    --radius: 14px; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #12151C; --card: #1A1E27; --ink: #EDF0F5; --muted: #A3ABBA;
+      --line: #2C3340; --field: #151921; --accent: #F87171; --accent-ink: #12151C;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #12151C; --card: #1A1E27; --ink: #EDF0F5; --muted: #A3ABBA;
+    --line: #2C3340; --field: #151921; --accent: #F87171; --accent-ink: #12151C;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font-family: "IBM Plex Sans", system-ui, sans-serif; }
+  .wrap { max-width: 780px; margin: 0 auto; padding: 24px 20px 56px; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding-bottom: 18px; border-bottom: 1px solid var(--line); margin-bottom: 24px; flex-wrap: wrap; }
+  .topbar .group { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 38px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-family: "IBM Plex Sans", sans-serif; font-weight: 600; font-size: 0.86rem; text-decoration: none; cursor: pointer; }
+  .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); width: 100%; height: 44px; font-size: 0.95rem; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn:focus-visible, .dropzone:focus-visible, input:focus-visible, .mini-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  h1 { margin: 0 0 8px; font: 700 clamp(1.5rem, 4vw, 2.1rem) "Space Grotesk", sans-serif; letter-spacing: -0.02em; }
+  .sub { margin: 0 0 22px; color: var(--muted); font-size: 0.95rem; line-height: 1.5; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; }
+  .dropzone { border: 2px dashed var(--line); border-radius: 12px; padding: 26px 16px; text-align: center; cursor: pointer; background: var(--field); }
+  .dropzone:hover { border-color: var(--accent); }
+  .file-list { list-style: none; padding: 0; margin: 0 0 16px; display: flex; flex-direction: column; gap: 8px; }
+  .file-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 10px; background: var(--field); border: 1px solid var(--line); }
+  .file-info { min-width: 0; }
+  .file-name { font-weight: 600; font-size: 0.88rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .file-meta { font: 500 0.76rem "IBM Plex Mono", monospace; color: var(--muted); }
+  .file-actions { display: flex; gap: 4px; flex-shrink: 0; }
+  .mini-btn { width: 30px; height: 30px; border-radius: 7px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; font-weight: 700; }
+  label { display: block; font-size: 0.84rem; font-weight: 600; margin-bottom: 6px; }
+  input[type="text"] { width: 100%; height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--field); color: var(--ink); font: inherit; margin-bottom: 14px; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <a href="index.html" class="btn" id="backBtn"></a>
+    <div class="group">
+      <button type="button" class="btn" id="langBtn"></button>
+      <button type="button" class="btn" id="themeBtn"></button>
+    </div>
+  </header>
+
+  <h1 id="ttl"></h1>
+  <p class="sub" id="sub"></p>
+
+  <div class="panel">
+    <input type="file" id="pdfInput" accept="application/pdf" multiple hidden>
+    <div class="dropzone" id="dropzone" tabindex="0" role="button">
+      <div style="font-size:2rem;margin-bottom:6px;">📂</div>
+      <strong id="dropMain"></strong>
+      <div style="font-size:0.82rem;color:var(--muted);margin-top:4px;" id="dropSub"></div>
+    </div>
+  </div>
+
+  <div class="panel" id="listPanel" style="display:none;">
+    <ul class="file-list" id="fileList"></ul>
+
+    <label for="outName" id="lblOut"></label>
+    <input type="text" id="outName">
+
+    <button type="button" class="btn primary" id="mergeBtn"></button>
+  </div>
+</div>
+
+<script>
+  const I18N = {
+    id: {
+      back: "← Semua Alat",
+      lang: "English",
+      theme: "🌓 Tema",
+      title: "📑 Gabung File PDF (Merge PDF)",
+      sub: "Satukan CV, surat lamaran, KTP, dan ijazah jadi satu file PDF rapi. Semua file diproses langsung di perangkatmu tanpa diunggah ke mana pun.",
+      dropMain: "Ketuk untuk pilih beberapa file PDF",
+      dropSub: "Bisa tambah file berkali-kali · Urutan bisa diatur",
+      lblOut: "Nama File Hasil Gabungan",
+      outDefault: "Dokumen-Gabungan-Alatada",
+      merge: "⚡ Gabung & Download PDF",
+      merging: "⏳ Sedang menggabungkan...",
+      pages: "{n} halaman",
+      up: "Geser naik",
+      down: "Geser turun",
+      del: "Hapus",
+      alertRead: "File \"{name}\" gagal dibaca (pastikan tidak dikunci password).",
+      alertMin: "Tambahkan minimal 2 file PDF untuk digabungkan.",
+      alertError: "Terjadi kesalahan saat menggabungkan PDF.",
+      fallbackName: "Dokumen-Gabungan"
+    },
+    en: {
+      back: "← All Tools",
+      lang: "Bahasa Indonesia",
+      theme: "🌓 Theme",
+      title: "📑 Merge PDF",
+      sub: "Combine your CV, cover letter, ID card, and diploma into one neat PDF. All files are processed right on your device and never uploaded anywhere.",
+      dropMain: "Tap to choose several PDF files",
+      dropSub: "You can add files again and again · Order can be changed",
+      lblOut: "Name of the merged file",
+      outDefault: "Merged-Document-Alatada",
+      merge: "⚡ Merge & Download PDF",
+      merging: "⏳ Merging...",
+      pages: "{n} pages",
+      up: "Move up",
+      down: "Move down",
+      del: "Remove",
+      alertRead: "\"{name}\" couldn't be read (make sure it isn't password-protected).",
+      alertMin: "Add at least 2 PDF files to merge.",
+      alertError: "Something went wrong while merging the PDFs.",
+      fallbackName: "Merged-Document"
+    }
+  };
+
+  let lang = (navigator.language || "id").toLowerCase().startsWith("id") ? "id" : "en";
+  const T = (key, vars) => {
+    let s = I18N[lang][key] ?? I18N.en[key] ?? key;
+    if (vars) Object.keys(vars).forEach(k => { s = s.replace("{" + k + "}", vars[k]); });
+    return s;
+  };
+  const $ = (id) => document.getElementById(id);
+
+  const pdfInput = $("pdfInput");
+  const dropzone = $("dropzone");
+  const listPanel = $("listPanel");
+  const fileList = $("fileList");
+  const outName = $("outName");
+  const mergeBtn = $("mergeBtn");
+
+  let items = [];
+  let merging = false;
+
+  dropzone.addEventListener("click", () => pdfInput.click());
+  dropzone.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pdfInput.click(); }
+  });
+
+  pdfInput.addEventListener("change", async (e) => {
+    const files = [...e.target.files];
+    for (const file of files) {
+      try {
+        const bytes = await file.arrayBuffer();
+        const doc = await PDFLib.PDFDocument.load(bytes);
+        items.push({ name: file.name, pages: doc.getPageCount(), bytes });
+      } catch (err) {
+        alert(T("alertRead", { name: file.name }));
+      }
+    }
+    pdfInput.value = "";
+    renderList();
+  });
+
+  function iconButton(label, text, act, idx) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "mini-btn";
+    b.textContent = text;
+    b.title = label;
+    b.setAttribute("aria-label", label);
+    b.dataset.act = act;
+    b.dataset.idx = String(idx);
+    return b;
+  }
+
+  function renderList() {
+    listPanel.style.display = items.length ? "block" : "none";
+    fileList.innerHTML = "";
+    items.forEach((item, idx) => {
+      const li = document.createElement("li");
+      li.className = "file-item";
+
+      const info = document.createElement("div");
+      info.className = "file-info";
+      const name = document.createElement("div");
+      name.className = "file-name";
+      name.textContent = `${idx + 1}. ${item.name}`;
+      const meta = document.createElement("div");
+      meta.className = "file-meta";
+      meta.textContent = T("pages", { n: item.pages });
+      info.append(name, meta);
+
+      const actions = document.createElement("div");
+      actions.className = "file-actions";
+      actions.append(
+        iconButton(T("up"), "↑", "up", idx),
+        iconButton(T("down"), "↓", "down", idx),
+        iconButton(T("del"), "✕", "del", idx)
+      );
+
+      li.append(info, actions);
+      fileList.appendChild(li);
+    });
+  }
+
+  fileList.addEventListener("click", (e) => {
+    const btn = e.target.closest("button");
+    if (!btn) return;
+    const idx = parseInt(btn.dataset.idx, 10);
+    const act = btn.dataset.act;
+    if (act === "up" && idx > 0) {
+      [items[idx - 1], items[idx]] = [items[idx], items[idx - 1]];
+    } else if (act === "down" && idx < items.length - 1) {
+      [items[idx + 1], items[idx]] = [items[idx], items[idx + 1]];
+    } else if (act === "del") {
+      items.splice(idx, 1);
+    }
+    renderList();
+  });
+
+  mergeBtn.addEventListener("click", async () => {
+    if (merging) return;
+    if (items.length < 2) {
+      alert(T("alertMin"));
+      return;
+    }
+    merging = true;
+    mergeBtn.disabled = true;
+    mergeBtn.textContent = T("merging");
+    try {
+      const mergedPdf = await PDFLib.PDFDocument.create();
+      for (const item of items) {
+        const srcDoc = await PDFLib.PDFDocument.load(item.bytes);
+        const copiedPages = await mergedPdf.copyPages(srcDoc, srcDoc.getPageIndices());
+        copiedPages.forEach(page => mergedPdf.addPage(page));
+      }
+      const pdfBytes = await mergedPdf.save();
+      const blob = new Blob([pdfBytes], { type: "application/pdf" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const cleanName = (outName.value.trim() || T("fallbackName")).replace(/\.pdf$/i, "");
+      a.href = url;
+      a.download = `${cleanName}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    } catch (err) {
+      alert(T("alertError"));
+    } finally {
+      merging = false;
+      mergeBtn.disabled = false;
+      mergeBtn.textContent = T("merge");
+    }
+  });
+
+  function applyStatic() {
+    document.documentElement.lang = lang;
+    document.title = lang === "id"
+      ? "Gabung File PDF (Merge PDF)"
+      : "Merge PDF";
+    $("backBtn").textContent = T("back");
+    $("langBtn").textContent = T("lang");
+    $("langBtn").setAttribute("aria-label", lang === "id" ? "Switch to English" : "Ganti ke Bahasa Indonesia");
+    $("themeBtn").textContent = T("theme");
+    $("ttl").textContent = T("title");
+    $("sub").textContent = T("sub");
+    $("dropMain").textContent = T("dropMain");
+    $("dropSub").textContent = T("dropSub");
+    dropzone.setAttribute("aria-label", T("dropMain"));
+    $("lblOut").textContent = T("lblOut");
+    mergeBtn.textContent = T("merge");
+  }
+
+  $("langBtn").addEventListener("click", () => {
+    const next = lang === "id" ? "en" : "id";
+    const prevDefault = I18N[lang].outDefault;
+    if (!outName.value.trim() || outName.value === prevDefault) {
+      outName.value = I18N[next].outDefault;
+    }
+    lang = next;
+    applyStatic();
+    renderList();
+  });
+
+  const themeBtn = $("themeBtn");
+  const root = document.documentElement;
+  const savedTheme = localStorage.getItem("theme");
+  if (savedTheme) root.setAttribute("data-theme", savedTheme);
+  themeBtn.addEventListener("click", () => {
+    const isDark = root.getAttribute("data-theme") === "dark" ||
+      (!root.hasAttribute("data-theme") && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    const next = isDark ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    localStorage.setItem("theme", next);
+  });
+
+  outName.value = I18N[lang].outDefault;
+  applyStatic();
+</script>
+</body>
+</html>

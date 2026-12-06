@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bill Splitter — Free Online &amp; 100% Client-Side | Alatada</title>
+<meta name="description" content="Split group bills with tax and service, and share a recap. 100% private in your browser with zero server uploads. Fast, free, and no signup required.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Figtree:wght@400;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #EAF2F0;
+    --card: #FFFFFF;
+    --ink: #16262A;
+    --muted: #5B6F72;
+    --line: #CFDDD9;
+    --field: #F4F9F8;
+    --accent: #E0703A;
+    --accent-ink: #FFFFFF;
+    --ok: #17794A;
+    --bad: #B42318;
+    --radius: 14px;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0E1A1C;
+      --card: #162428;
+      --ink: #E8F1EF;
+      --muted: #97ABA8;
+      --line: #2A3F43;
+      --field: #1B2D31;
+      --accent: #FF9A66;
+      --accent-ink: #0E1A1C;
+      --ok: #4ADE9A;
+      --bad: #FF8A80;
+      color-scheme: dark;
+    }
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  }
+
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 28px 18px 56px; }
+
+  .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
+  h1 { margin: 0 0 6px; font: 700 clamp(1.7rem, 4.4vw, 2.4rem) "Bricolage Grotesque", system-ui, sans-serif; letter-spacing: -0.02em; }
+  .lead { margin: 0; color: var(--muted); line-height: 1.5; max-width: 60ch; }
+
+  .lang {
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
+    font: 600 0.86rem "Figtree", sans-serif;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .lang:hover { border-color: var(--accent); }
+
+  .layout { display: grid; grid-template-columns: 1fr; gap: 18px; }
+  @media (min-width: 900px) { .layout { grid-template-columns: 1.15fr 1fr; align-items: start; } }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; margin-bottom: 18px; }
+  .card h2 { margin: 0 0 12px; font: 700 1.02rem "Bricolage Grotesque", sans-serif; }
+  .sub { font-size: 0.82rem; color: var(--muted); margin: -6px 0 12px; line-height: 1.45; }
+
+  .addrow { display: flex; gap: 8px; }
+  .addrow input { flex: 1; min-width: 0; }
+
+  input[type="text"], input[type="number"], select, textarea {
+    height: 40px;
+    padding: 0 10px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--field);
+    color: var(--ink);
+    font: inherit;
+    width: 100%;
+  }
+  textarea { height: auto; min-height: 64px; padding: 10px; resize: vertical; }
+  input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible, label.chip:focus-within {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  button {
+    font: inherit;
+    color: var(--ink);
+    cursor: pointer;
+    height: 40px;
+    padding: 0 14px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    font-weight: 600;
+    font-size: 0.9rem;
+    white-space: nowrap;
+  }
+  button:hover:not(:disabled) { filter: brightness(0.97); }
+  button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  button.small { height: 32px; padding: 0 10px; font-size: 0.8rem; }
+  button.danger { color: var(--bad); }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .chip-person {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 6px 6px 12px;
+    border-radius: 999px;
+    background: var(--field);
+    border: 1px solid var(--line);
+    font-size: 0.9rem;
+  }
+  .chip-person button {
+    height: 24px;
+    width: 24px;
+    min-width: 24px;
+    padding: 0;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    line-height: 1;
+    color: var(--muted);
+  }
+
+  .item { border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 10px; background: var(--field); }
+  .item-top { display: grid; grid-template-columns: 1fr 130px auto; gap: 8px; align-items: center; margin-bottom: 10px; }
+  .who { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .who-label { font-size: 0.78rem; color: var(--muted); margin-right: 2px; }
+  label.chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    font-size: 0.82rem;
+    cursor: pointer;
+    user-select: none;
+  }
+  label.chip input { margin: 0; accent-color: var(--accent); width: 14px; height: 14px; }
+  label.chip.on { border-color: var(--accent); }
+
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 5px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .unassigned { color: var(--bad); font-size: 0.85rem; margin-top: 8px; }
+
+  .table { width: 100%; border-collapse: collapse; font-size: 0.9rem; margin-top: 4px; }
+  .table th, .table td { padding: 9px 4px; border-top: 1px solid var(--line); text-align: right; }
+  .table th:first-child, .table td:first-child { text-align: left; }
+  .table th { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+  .table td.total { font-weight: 700; }
+  .table td.mono, .table th.mono { font-family: "IBM Plex Mono", ui-monospace, monospace; }
+  .table tr.payer td:first-child::after { content: attr(data-tag); color: var(--accent); font-size: 0.78rem; font-weight: 600; }
+
+  .summary { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0; }
+  .stat { padding: 12px; border-radius: 12px; background: var(--field); border: 1px solid var(--line); }
+  .stat .k { font-size: 0.78rem; color: var(--muted); }
+  .stat .v { font: 700 1.1rem "IBM Plex Mono", ui-monospace, monospace; margin-top: 4px; }
+  .stat.wide { grid-column: 1 / -1; }
+
+  .note { font-size: 0.8rem; color: var(--muted); line-height: 1.5; margin-top: 6px; }
+
+  .wa-preview {
+    font: 400 0.88rem/1.5 "Figtree", system-ui, sans-serif;
+    white-space: pre-wrap;
+    background: var(--field);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px;
+    min-height: 120px;
+    margin: 10px 0;
+  }
+
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .actions button.primary { flex: 1; min-width: 160px; height: 44px; }
+
+  .status { min-height: 1.3em; margin-top: 8px; font-size: 0.88rem; color: var(--muted); }
+  .status.ok { color: var(--ok); }
+  .status.error { color: var(--bad); }
+
+  .empty { color: var(--muted); font-size: 0.9rem; padding: 6px 0; }
+
+  footer { margin-top: 20px; font-size: 0.8rem; color: var(--muted); line-height: 1.6; }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1 data-i18n="title"></h1>
+      <p class="lead" data-i18n="lead"></p>
+    </div>
+    <button type="button" class="lang" id="langBtn"></button>
+  </header>
+
+  <div class="layout">
+    <div>
+      <section class="card" aria-labelledby="h-orang">
+        <h2 id="h-orang" data-i18n="sec1"></h2>
+        <div class="addrow">
+          <input type="text" id="newPerson" data-i18n-ph="phName" maxlength="30" aria-label="">
+          <button type="button" class="primary" id="addPerson" data-i18n="btnAdd"></button>
+        </div>
+        <div class="chips" id="people"></div>
+        <div class="field" style="margin-top:14px">
+          <label for="payer" data-i18n="lblPayer"></label>
+          <select id="payer"></select>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="h-item">
+        <h2 id="h-item" data-i18n="sec2"></h2>
+        <p class="sub" data-i18n="sub2"></p>
+        <div id="items"></div>
+        <button type="button" class="small" id="addItem" data-i18n="btnAddItem"></button>
+        <div class="unassigned" id="unassigned"></div>
+      </section>
+
+      <section class="card" aria-labelledby="h-biaya">
+        <h2 id="h-biaya" data-i18n="sec3"></h2>
+        <div class="grid2">
+          <div class="field">
+            <label for="pb1" data-i18n="lblPb1"></label>
+            <input type="number" id="pb1" min="0" max="100" step="0.1" value="10">
+          </div>
+          <div class="field">
+            <label for="svc" data-i18n="lblSvc"></label>
+            <input type="number" id="svc" min="0" max="100" step="0.1" value="5">
+          </div>
+          <div class="field">
+            <label for="disc" data-i18n="lblDisc"></label>
+            <input type="number" id="disc" min="0" step="500" value="0">
+          </div>
+          <div class="field">
+            <label for="extra" data-i18n="lblExtra"></label>
+            <input type="number" id="extra" min="0" step="500" value="0">
+          </div>
+        </div>
+        <div class="field">
+          <label for="round" data-i18n="lblRound"></label>
+          <select id="round"></select>
+        </div>
+        <p class="note" data-i18n="noteTax"></p>
+      </section>
+    </div>
+
+    <div>
+      <section class="card" aria-labelledby="h-hasil">
+        <h2 id="h-hasil" data-i18n="sec4"></h2>
+        <div class="summary">
+          <div class="stat"><div class="k" data-i18n="statSub"></div><div class="v" id="sSub"></div></div>
+          <div class="stat"><div class="k" data-i18n="statGrand"></div><div class="v" id="sGrand"></div></div>
+          <div class="stat wide"><div class="k" id="kPayer"></div><div class="v" id="sOwed"></div></div>
+        </div>
+        <div id="table"></div>
+        <p class="note" id="rounding"></p>
+      </section>
+
+      <section class="card" aria-labelledby="h-kirim">
+        <h2 id="h-kirim" data-i18n="sec5"></h2>
+        <div class="field">
+          <label for="bank" data-i18n="lblBank"></label>
+          <textarea id="bank" data-i18n-ph="phBank"></textarea>
+        </div>
+        <div class="field">
+          <label for="qris" data-i18n="lblQris"></label>
+          <input type="text" id="qris" data-i18n-ph="phQris" maxlength="120">
+        </div>
+        <div class="field">
+          <label data-i18n="lblWaText"></label>
+          <div class="wa-preview" id="preview" role="textbox" aria-readonly="true"></div>
+        </div>
+        <div class="actions">
+          <button type="button" class="primary" id="copy" data-i18n="btnCopy"></button>
+        </div>
+        <div class="status" id="status" role="status" aria-live="polite"></div>
+      </section>
+    </div>
+  </div>
+
+  <footer id="footer" data-i18n="footer"></footer>
+</div>
+
+<script>
+  const I18N = {
+    id: {
+      title: "Kalkulator Patungan & Bagi Tagihan",
+      lead: "Masukin siapa aja yang makan, item-nya, dan siapa ikut item mana. Pajak, service, diskon, dan ongkos bersama dihitung otomatis, terus lu tinggal kirim rekapnya ke grup.",
+      langBtn: "English",
+      sec1: "1. Siapa aja yang ikut",
+      phName: "Nama, misal Andi",
+      aria: "Nama orang",
+      btnAdd: "Tambah",
+      lblPayer: "Yang bayar ke kasir",
+      noPeople: "Belum ada orang. Tambahin dulu nama yang ikut.",
+      removePerson: "Hapus {name}",
+      sec2: "2. Item pesanan",
+      sub2: "Centang nama yang ikut makan item itu. Kalau banyak orang berbagi satu item, harganya dibagi rata ke yang dicentang.",
+      phItem: "Nama item, misal Nasi goreng",
+      phPrice: "Harga",
+      ariaItemName: "Nama item",
+      ariaItemPrice: "Harga item",
+      btnDelete: "Hapus",
+      whoLabel: "Ikut:",
+      noItems: "Belum ada item. Tambahin dari menu yang dipesan.",
+      btnAddItem: "+ Tambah item",
+      unassignedNames: "Belum ada yang ikut: {list}. Centang minimal satu orang.",
+      untitledItem: "Item tanpa nama",
+      sec3: "3. Pajak, service, dan lainnya",
+      lblPb1: "Pajak PB1 (%)",
+      lblSvc: "Service charge (%)",
+      lblDisc: "Diskon total (Rp)",
+      lblExtra: "Ongkir atau tip (Rp)",
+      lblRound: "Pembulatan per orang (ke atas)",
+      roundNone: "Tanpa pembulatan",
+      roundOpt1: "Kelipatan Rp100",
+      roundOpt2: "Kelipatan Rp500",
+      roundOpt3: "Kelipatan Rp1.000",
+      noteTax: "Pajak dan service dihitung dari subtotal item, lalu dibagi sesuai porsi masing-masing orang. Angka default itu contoh, sesuaikan sama struk lu.",
+      sec4: "4. Hasil per orang",
+      statSub: "Subtotal item",
+      statGrand: "Total tagihan",
+      owedTo: "Perlu ditransfer ke {name}",
+      owedCashier: "Perlu ditransfer ke kasir",
+      thName: "Nama",
+      thItem: "Item",
+      thTax: "Pajak & service",
+      thDisc: "Diskon",
+      thShip: "Ongkir",
+      thTotal: "Total",
+      payerTag: " · bayar",
+      noResult: "Tambahin orang dan item dulu, nanti hasilnya muncul di sini.",
+      roundDiff: "Selisih pembulatan {diff} dari total tagihan asli {bill}.",
+      billTotal: "Total tagihan asli {bill}.",
+      sec5: "5. Info pembayaran dan kirim",
+      lblBank: "Rekening tujuan (opsional)",
+      phBank: "Contoh: BCA 1234567890 a.n. Budi",
+      lblQris: "Catatan QRIS (opsional)",
+      phQris: "Contoh: QRIS dikirim di chat terpisah",
+      lblWaText: "Teks untuk grup WhatsApp",
+      btnCopy: "Salin teks rekap",
+      copied: "Teks rekap sudah disalin ✅. Tinggal tempel di grup WA.",
+      copyFail: "Gagal nyalin otomatis. Blok teksnya lalu salin manual.",
+      waEmpty: "Tambahin orang dan item dulu ya.",
+      waTitle: "🍕 *Rekap Patungan Nongkrong*",
+      waTotal: "Total tagihan: *{x}*",
+      waPayer: "Yang bayar ke kasir: {name}",
+      waParts: "*Bagian masing-masing:*",
+      waPaid: " (sudah bayar)",
+      waTransfer: "Transfer *{x}* ke *{name}*",
+      waUnassigned: "⚠️ Ada item yang belum dibagi: {list}",
+      footer: "Data cuma tersimpan selama halaman ini terbuka, jadi jangan di-refresh sebelum rekap dikirim. Rekening dan QRIS cuma ditampilkan sebagai teks yang lu tulis sendiri.",
+      rateNote: "Saat ganti bahasa, angka diubah pakai kurs contoh 1 USD = Rp16.000.",
+      locale: "id-ID"
+    },
+    en: {
+      title: "Bill Splitter",
+      lead: "Add who ate, the items, and who shared each item. Tax, service, discounts, and shared costs are calculated automatically, then just send the summary to the group chat.",
+      langBtn: "Bahasa Indonesia",
+      sec1: "1. Who's joining",
+      phName: "Name, e.g. Andi",
+      aria: "Person's name",
+      btnAdd: "Add",
+      lblPayer: "Paid the bill at the counter",
+      noPeople: "No one added yet. Add the names of everyone joining.",
+      removePerson: "Remove {name}",
+      sec2: "2. Ordered items",
+      sub2: "Tick the people who shared each item. If several people share one item, its price is split evenly among those ticked.",
+      phItem: "Item name, e.g. Fried rice",
+      phPrice: "Price",
+      ariaItemName: "Item name",
+      ariaItemPrice: "Item price",
+      btnDelete: "Remove",
+      whoLabel: "Shared by:",
+      noItems: "No items yet. Add what was ordered.",
+      btnAddItem: "+ Add item",
+      unassignedNames: "No one assigned: {list}. Tick at least one person.",
+      untitledItem: "Untitled item",
+      sec3: "3. Tax, service, and extras",
+      lblPb1: "Sales tax (%)",
+      lblSvc: "Service charge (%)",
+      lblDisc: "Total discount ($)",
+      lblExtra: "Shipping or tip ($)",
+      lblRound: "Round each person's share up to",
+      roundNone: "No rounding",
+      roundOpt1: "Multiples of $0.10",
+      roundOpt2: "Multiples of $0.50",
+      roundOpt3: "Multiples of $1",
+      noteTax: "Tax and service are calculated from the items subtotal, then split by each person's share. The default numbers are examples, so match them to your receipt.",
+      sec4: "4. Result per person",
+      statSub: "Items subtotal",
+      statGrand: "Bill total",
+      owedTo: "Transfer to {name}",
+      owedCashier: "Transfer to the cashier",
+      thName: "Name",
+      thItem: "Items",
+      thTax: "Tax & service",
+      thDisc: "Discount",
+      thShip: "Shipping",
+      thTotal: "Total",
+      payerTag: " · paid",
+      noResult: "Add people and items first, and the result will show up here.",
+      roundDiff: "Rounding difference of {diff} from the original bill total of {bill}.",
+      billTotal: "Original bill total: {bill}.",
+      sec5: "5. Payment info and sharing",
+      lblBank: "Bank account (optional)",
+      phBank: "e.g. BCA 1234567890 a.n. Budi",
+      lblQris: "QRIS note (optional)",
+      phQris: "e.g. QRIS sent in a separate chat",
+      lblWaText: "Text for the WhatsApp group",
+      btnCopy: "Copy summary text",
+      copied: "Summary copied ✅. Paste it into the WhatsApp group.",
+      copyFail: "Couldn't copy automatically. Select the text and copy it manually.",
+      waEmpty: "Add people and items first.",
+      waTitle: "🍕 *Group Bill Summary*",
+      waTotal: "Bill total: *{x}*",
+      waPayer: "Paid at the counter by: {name}",
+      waParts: "*Each person's share:*",
+      waPaid: " (already paid)",
+      waTransfer: "Transfer *{x}* to *{name}*",
+      waUnassigned: "⚠️ Items not assigned yet: {list}",
+      footer: "Data is only kept while this page stays open, so don't refresh before sending the summary. Bank and QRIS details are only shown as text you typed yourself.",
+      rateNote: "When switching language, amounts are converted at an example rate of 1 USD = IDR 16,000.",
+      locale: "en-US"
+    }
+  };
+
+  const RATE = 16000;
+  const ROUND_OPTS = {
+    id: [[0, "roundNone"], [100, "roundOpt1"], [500, "roundOpt2"], [1000, "roundOpt3"]],
+    en: [[0, "roundNone"], [0.1, "roundOpt1"], [0.5, "roundOpt2"], [1, "roundOpt3"]]
+  };
+
+  let lang = (navigator.language || "id").toLowerCase().startsWith("id") ? "id" : "en";
+  const T = (key, vars) => {
+    let s = I18N[lang][key] ?? I18N.en[key] ?? key;
+    if (vars) Object.keys(vars).forEach(k => { s = s.replace("{" + k + "}", vars[k]); });
+    return s;
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const uid = () => Math.random().toString(36).slice(2, 9);
+  const num = (id) => {
+    const v = parseFloat($(id).value);
+    return Number.isFinite(v) && v >= 0 ? v : 0;
+  };
+  const fmt = (n) => lang === "id"
+    ? new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(Math.round(n))
+    : new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
+
+  let people = [];
+  let items = [];
+  let payerId = null;
+
+  function setStatus(msg, kind = "") {
+    const s = $("status");
+    s.textContent = msg;
+    s.className = "status" + (kind ? " " + kind : "");
+  }
+
+  function addPerson() {
+    const name = $("newPerson").value.trim();
+    if (!name) return;
+    const id = uid();
+    people.push({ id, name });
+    items.forEach(it => it.who.add(id));
+    if (!payerId) payerId = id;
+    $("newPerson").value = "";
+    renderPeople();
+    renderItems();
+    recalc();
+  }
+
+  function removePerson(id) {
+    people = people.filter(p => p.id !== id);
+    items.forEach(it => it.who.delete(id));
+    if (payerId === id) payerId = people[0] ? people[0].id : null;
+    renderPeople();
+    renderItems();
+    recalc();
+  }
+
+  function renderPeople() {
+    const box = $("people");
+    box.innerHTML = "";
+    if (!people.length) {
+      const e = document.createElement("div");
+      e.className = "empty";
+      e.textContent = T("noPeople");
+      box.appendChild(e);
+    }
+    people.forEach(p => {
+      const chip = document.createElement("span");
+      chip.className = "chip-person";
+      const name = document.createElement("span");
+      name.textContent = p.name;
+      const del = document.createElement("button");
+      del.type = "button";
+      del.textContent = "×";
+      del.setAttribute("aria-label", T("removePerson", { name: p.name }));
+      del.addEventListener("click", () => removePerson(p.id));
+      chip.append(name, del);
+      box.appendChild(chip);
+    });
+
+    const sel = $("payer");
+    sel.innerHTML = "";
+    people.forEach(p => {
+      const o = document.createElement("option");
+      o.value = p.id;
+      o.textContent = p.name;
+      sel.appendChild(o);
+    });
+    if (people.length) sel.value = payerId;
+    sel.disabled = !people.length;
+  }
+
+  function addItem() {
+    items.push({ id: uid(), name: "", price: 0, who: new Set(people.map(p => p.id)) });
+    renderItems();
+    recalc();
+  }
+
+  function removeItem(id) {
+    items = items.filter(it => it.id !== id);
+    renderItems();
+    recalc();
+  }
+
+  function renderItems() {
+    const box = $("items");
+    box.innerHTML = "";
+    if (!items.length) {
+      const e = document.createElement("div");
+      e.className = "empty";
+      e.textContent = T("noItems");
+      box.appendChild(e);
+    }
+
+    items.forEach(it => {
+      const card = document.createElement("div");
+      card.className = "item";
+
+      const top = document.createElement("div");
+      top.className = "item-top";
+
+      const name = document.createElement("input");
+      name.type = "text";
+      name.placeholder = T("phItem");
+      name.maxLength = 60;
+      name.value = it.name;
+      name.setAttribute("aria-label", T("ariaItemName"));
+      name.addEventListener("input", () => { it.name = name.value; });
+
+      const price = document.createElement("input");
+      price.type = "number";
+      price.min = "0";
+      price.step = lang === "id" ? "500" : "0.01";
+      price.placeholder = T("phPrice");
+      price.value = it.price || "";
+      price.setAttribute("aria-label", T("ariaItemPrice"));
+      price.addEventListener("input", () => { it.price = Math.max(0, parseFloat(price.value) || 0); recalc(); });
+
+      const del = document.createElement("button");
+      del.type = "button";
+      del.className = "small danger";
+      del.textContent = T("btnDelete");
+      del.addEventListener("click", () => removeItem(it.id));
+
+      top.append(name, price, del);
+      card.appendChild(top);
+
+      const who = document.createElement("div");
+      who.className = "who";
+      const lbl = document.createElement("span");
+      lbl.className = "who-label";
+      lbl.textContent = T("whoLabel");
+      who.appendChild(lbl);
+
+      people.forEach(p => {
+        const chip = document.createElement("label");
+        chip.className = "chip" + (it.who.has(p.id) ? " on" : "");
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = it.who.has(p.id);
+        cb.addEventListener("change", () => {
+          if (cb.checked) it.who.add(p.id); else it.who.delete(p.id);
+          chip.classList.toggle("on", cb.checked);
+          recalc();
+        });
+        const t = document.createElement("span");
+        t.textContent = p.name;
+        chip.append(cb, t);
+        who.appendChild(chip);
+      });
+      card.appendChild(who);
+      box.appendChild(card);
+    });
+  }
+
+  function compute() {
+    const pb1 = num("pb1") / 100;
+    const svc = num("svc") / 100;
+    const disc = num("disc");
+    const extra = num("extra");
+    const round = parseFloat($("round").value) || 0;
+
+    const per = {};
+    people.forEach(p => { per[p.id] = 0; });
+
+    let totalSub = 0;
+    const unassignedNames = [];
+    items.forEach(it => {
+      const n = it.who.size;
+      if (!n) {
+        if (it.price > 0) unassignedNames.push(it.name || T("untitledItem"));
+        return;
+      }
+      totalSub += it.price;
+      const share = it.price / n;
+      it.who.forEach(id => { if (id in per) per[id] += share; });
+    });
+
+    const service = totalSub * svc;
+    const tax = (totalSub + service) * pb1;
+    const charges = service + tax;
+    const discUsed = Math.min(disc, totalSub + charges);
+    const N = people.length;
+
+    const rows = people.map(p => {
+      const sub = per[p.id];
+      const ratio = totalSub > 0 ? sub / totalSub : 0;
+      const ch = charges * ratio;
+      const dc = discUsed * ratio;
+      const ex = N ? extra / N : 0;
+      const exact = sub + ch - dc + ex;
+      let totalR;
+      if (round > 0) {
+        totalR = Math.round(Math.ceil(exact / round) * round * 100) / 100;
+      } else {
+        totalR = lang === "id" ? Math.round(exact) : Math.round(exact * 100) / 100;
+      }
+      return { id: p.id, name: p.name, sub, ch, dc, ex, exact, totalR };
+    });
+
+    const grand = rows.reduce((s, r) => s + r.totalR, 0);
+    const billTotal = totalSub + charges - discUsed + extra;
+
+    return { rows, totalSub, charges, discUsed, extra, grand, billTotal, unassignedNames, round };
+  }
+
+  function recalc() {
+    const r = compute();
+
+    $("sSub").textContent = fmt(r.totalSub);
+    $("sGrand").textContent = fmt(r.grand);
+
+    const payer = r.rows.find(x => x.id === payerId);
+    const owed = payer ? r.grand - payer.totalR : 0;
+    $("kPayer").textContent = payer ? T("owedTo", { name: payer.name }) : T("owedCashier");
+    $("sOwed").textContent = fmt(owed);
+
+    $("unassigned").textContent = r.unassignedNames.length
+      ? T("unassignedNames", { list: r.unassignedNames.join(", ") })
+      : "";
+
+    renderTable(r);
+
+    const diff = Math.round((r.grand - r.billTotal) * 100) / 100;
+    $("rounding").textContent = r.round > 0 && Math.abs(diff) >= 0.01
+      ? T("roundDiff", { diff: fmt(diff), bill: fmt(r.billTotal) })
+      : T("billTotal", { bill: fmt(r.billTotal) });
+
+    $("preview").textContent = buildWA(r, payer);
+  }
+
+  function renderTable(r) {
+    const box = $("table");
+    box.innerHTML = "";
+    if (!r.rows.length) {
+      const e = document.createElement("div");
+      e.className = "empty";
+      e.textContent = T("noResult");
+      box.appendChild(e);
+      return;
+    }
+    const table = document.createElement("table");
+    table.className = "table";
+    const thead = document.createElement("thead");
+    const hr = document.createElement("tr");
+    ["thName", "thItem", "thTax", "thDisc", "thShip", "thTotal"].forEach((k, i) => {
+      const th = document.createElement("th");
+      th.textContent = T(k);
+      if (i > 0) th.className = "mono";
+      hr.appendChild(th);
+    });
+    thead.appendChild(hr);
+    table.appendChild(thead);
+
+    const tbody = document.createElement("tbody");
+    r.rows.forEach(row => {
+      const tr = document.createElement("tr");
+      if (row.id === payerId) tr.className = "payer";
+      const cells = [
+        [row.name, ""],
+        [fmt(row.sub), "mono"],
+        [fmt(row.ch), "mono"],
+        ["−" + fmt(row.dc), "mono"],
+        [fmt(row.ex), "mono"],
+        [fmt(row.totalR), "mono total"]
+      ];
+      cells.forEach(([text, cls], idx) => {
+        const td = document.createElement("td");
+        td.textContent = text;
+        if (cls) td.className = cls;
+        if (idx === 0 && row.id === payerId) td.dataset.tag = T("payerTag");
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    box.appendChild(table);
+  }
+
+  function buildWA(r, payer) {
+    if (!r.rows.length) return T("waEmpty");
+    const lines = [];
+    lines.push(T("waTitle"));
+    lines.push("");
+    lines.push(T("waTotal", { x: fmt(r.grand) }));
+    if (payer) lines.push(T("waPayer", { name: payer.name }));
+    lines.push("");
+    lines.push(T("waParts"));
+    r.rows.forEach(row => {
+      const tag = row.id === payerId ? T("waPaid") : "";
+      lines.push(`• ${row.name}: ${fmt(row.totalR)}${tag}`);
+    });
+
+    const bank = $("bank").value.trim();
+    const qris = $("qris").value.trim();
+    const owed = payer ? r.grand - payer.totalR : 0;
+    if (payer && owed > 0) {
+      lines.push("");
+      lines.push(T("waTransfer", { x: fmt(owed), name: payer.name }));
+    }
+    if (bank) lines.push(bank);
+    if (qris) lines.push(qris);
+    if (r.unassignedNames.length) {
+      lines.push("");
+      lines.push(T("waUnassigned", { list: r.unassignedNames.join(", ") }));
+    }
+    return lines.join("\n");
+  }
+
+  async function copyText() {
+    const text = $("preview").textContent;
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+      setStatus(T("copied"), "ok");
+    } catch (e) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        setStatus(T("copied"), "ok");
+      } catch (err) {
+        setStatus(T("copyFail"), "error");
+      }
+      ta.remove();
+    }
+  }
+
+  function buildRoundOptions() {
+    const sel = $("round");
+    const prevIndex = sel.selectedIndex >= 0 ? sel.selectedIndex : 2;
+    sel.innerHTML = "";
+    ROUND_OPTS[lang].forEach(([val, key]) => {
+      const o = document.createElement("option");
+      o.value = val;
+      o.textContent = T(key);
+      sel.appendChild(o);
+    });
+    sel.selectedIndex = prevIndex;
+  }
+
+  function convertAmount(v, toEn) {
+    return toEn
+      ? Math.round((v / RATE) * 100) / 100
+      : Math.round((v * RATE) / 100) * 100;
+  }
+
+  function applyStatic() {
+    document.documentElement.lang = lang;
+    document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = T(el.dataset.i18n); });
+    document.querySelectorAll("[data-i18n-ph]").forEach(el => { el.placeholder = T(el.dataset.i18nPh); });
+    $("newPerson").placeholder = T("phName");
+    $("newPerson").setAttribute("aria-label", T("aria"));
+    $("langBtn").textContent = T("langBtn");
+    $("langBtn").setAttribute("aria-label", lang === "id" ? "Switch to English" : "Ganti ke Bahasa Indonesia");
+    $("footer").textContent = T("footer") + " " + T("rateNote");
+    $("pb1").step = "0.1";
+    $("disc").step = lang === "id" ? "500" : "0.01";
+    $("extra").step = lang === "id" ? "500" : "0.01";
+    buildRoundOptions();
+  }
+
+  function setLanguage(next) {
+    const toEn = next === "en";
+    items.forEach(it => { it.price = convertAmount(it.price, toEn); });
+    $("disc").value = convertAmount(num("disc"), toEn);
+    $("extra").value = convertAmount(num("extra"), toEn);
+    lang = next;
+    applyStatic();
+    renderPeople();
+    renderItems();
+    recalc();
+  }
+
+  $("addPerson").addEventListener("click", addPerson);
+  $("newPerson").addEventListener("keydown", (e) => { if (e.key === "Enter") addPerson(); });
+  $("addItem").addEventListener("click", addItem);
+  $("payer").addEventListener("change", () => { payerId = $("payer").value; recalc(); });
+  $("copy").addEventListener("click", copyText);
+  $("langBtn").addEventListener("click", () => setLanguage(lang === "id" ? "en" : "id"));
+
+  ["pb1", "svc", "disc", "extra", "round", "bank", "qris"].forEach(id => {
+    $(id).addEventListener("input", recalc);
+    $(id).addEventListener("change", recalc);
+  });
+
+  applyStatic();
+  renderPeople();
+  renderItems();
+  recalc();
+</script>
+</body>
+</html>
