@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Margin Calculator — Free Online &amp; 100% Client-Side | Alatada</title>
+<meta name="description" content="Calculate profit and margin for Shopee &amp; TikTok sellers. 100% private in your browser with zero server uploads. Fast, free, and no signup required.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #F4F1EE;
+    --card: #FFFFFF;
+    --ink: #1D1A17;
+    --muted: #6B6560;
+    --line: #DDD6CF;
+    --field: #FAF8F6;
+    --accent: #E4572E;
+    --ok: #17794A;
+    --warn: #A86400;
+    --bad: #B42318;
+    --radius: 14px;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #141210;
+      --card: #1E1B18;
+      --ink: #F2EDE8;
+      --muted: #A39C95;
+      --line: #3A342F;
+      --field: #171411;
+      --accent: #FF8A62;
+      --ok: #4ADE9A;
+      --warn: #F5B94A;
+      --bad: #FF8A80;
+      color-scheme: dark;
+    }
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  }
+
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 32px 20px 56px; }
+
+  .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+  h1 { margin: 0 0 6px; font: 700 clamp(1.7rem, 4vw, 2.3rem) "Space Grotesk", system-ui, sans-serif; letter-spacing: -0.02em; }
+  .lead { margin: 0; color: var(--muted); line-height: 1.5; max-width: 62ch; }
+
+  .lang {
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
+    font: 600 0.86rem "IBM Plex Sans", sans-serif;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .lang:hover { border-color: var(--accent); }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+  .card h2 { margin: 0 0 14px; font: 700 1rem "Space Grotesk", system-ui, sans-serif; }
+
+  .inputs { display: grid; grid-template-columns: 1fr; gap: 16px; margin-bottom: 20px; }
+  @media (min-width: 760px) { .inputs { grid-template-columns: 1fr 1fr; } }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 0.84rem; color: var(--muted); margin-bottom: 5px; }
+  .field .hint { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
+
+  .input-wrap {
+    display: flex;
+    align-items: center;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--field);
+    overflow: hidden;
+  }
+  .input-wrap span.pre, .input-wrap span.suf {
+    padding: 0 10px;
+    color: var(--muted);
+    font: 500 0.9rem "IBM Plex Mono", ui-monospace, monospace;
+    white-space: nowrap;
+  }
+  input[type="number"] {
+    width: 100%;
+    min-width: 0;
+    height: 42px;
+    padding: 0 10px;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    font: 500 0.98rem "IBM Plex Mono", ui-monospace, monospace;
+    -moz-appearance: textfield;
+  }
+  input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  input:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+  .platforms { display: grid; grid-template-columns: 1fr; gap: 20px; margin-top: 20px; }
+  @media (min-width: 900px) { .platforms { grid-template-columns: 1fr 1fr; } }
+
+  .plat-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+  .plat-head h2 { margin: 0; }
+  .tag { font: 600 0.75rem "IBM Plex Sans", sans-serif; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+
+  .verdict { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 12px; border: 1px solid var(--line); margin: 16px 0; }
+  .verdict .dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; background: var(--muted); }
+  .verdict .label { font: 700 1rem "Space Grotesk", sans-serif; }
+  .verdict .sub { font-size: 0.85rem; color: var(--muted); margin-top: 2px; }
+  .verdict.ok { border-color: var(--ok); }
+  .verdict.ok .dot { background: var(--ok); }
+  .verdict.ok .label { color: var(--ok); }
+  .verdict.warn { border-color: var(--warn); }
+  .verdict.warn .dot { background: var(--warn); }
+  .verdict.warn .label { color: var(--warn); }
+  .verdict.bad { border-color: var(--bad); }
+  .verdict.bad .dot { background: var(--bad); }
+  .verdict.bad .label { color: var(--bad); }
+
+  .profit-big { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+  .profit-big .amt { font: 700 2rem "IBM Plex Mono", ui-monospace, monospace; letter-spacing: -0.02em; }
+  .profit-big .pct { font: 600 1.1rem "IBM Plex Mono", ui-monospace, monospace; }
+
+  .rows { margin: 0; padding: 0; list-style: none; font-size: 0.92rem; }
+  .rows li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-top: 1px dashed var(--line); }
+  .rows li:first-child { border-top: 0; }
+  .rows li span:last-child { font-family: "IBM Plex Mono", ui-monospace, monospace; white-space: nowrap; }
+  .rows li.total { border-top: 1px solid var(--ink); font-weight: 600; margin-top: 4px; }
+
+  .targets { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+  .target { padding: 12px; border-radius: 10px; background: var(--field); border: 1px solid var(--line); }
+  .target .k { font-size: 0.78rem; color: var(--muted); }
+  .target .v { font: 600 1.05rem "IBM Plex Mono", ui-monospace, monospace; margin-top: 4px; }
+
+  .error { font-size: 0.85rem; color: var(--bad); margin-top: 10px; min-height: 1.1em; }
+
+  footer { margin-top: 24px; font-size: 0.8rem; color: var(--muted); line-height: 1.6; }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1 id="ttl"></h1>
+      <p class="lead" id="lead"></p>
+    </div>
+    <button type="button" class="lang" id="langBtn"></button>
+  </header>
+
+  <section class="card" aria-labelledby="sec1">
+    <h2 id="sec1" data-i18n="sec1"></h2>
+    <div class="inputs">
+      <div>
+        <div class="grid2">
+          <div class="field">
+            <label for="modal" data-i18n="lblModal"></label>
+            <div class="input-wrap"><span class="pre">Rp</span><input type="number" id="modal" min="0" value="45000" inputmode="numeric"></div>
+          </div>
+          <div class="field">
+            <label for="pack" data-i18n="lblPack"></label>
+            <div class="input-wrap"><span class="pre">Rp</span><input type="number" id="pack" min="0" value="3000" inputmode="numeric"></div>
+          </div>
+          <div class="field">
+            <label for="tenaga" data-i18n="lblLabor"></label>
+            <div class="input-wrap"><span class="pre">Rp</span><input type="number" id="tenaga" min="0" value="1000" inputmode="numeric"></div>
+          </div>
+          <div class="field">
+            <label for="ongkir" data-i18n="lblShip"></label>
+            <div class="input-wrap"><span class="pre">Rp</span><input type="number" id="ongkir" min="0" value="5000" inputmode="numeric"></div>
+            <div class="hint" data-i18n="hintShip"></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="grid2">
+          <div class="field">
+            <label for="harga" data-i18n="lblPrice"></label>
+            <div class="input-wrap"><span class="pre">Rp</span><input type="number" id="harga" min="0" value="89000" inputmode="numeric"></div>
+          </div>
+          <div class="field">
+            <label for="voucher" data-i18n="lblVoucher"></label>
+            <div class="input-wrap"><input type="number" id="voucher" min="0" max="99" value="5" inputmode="decimal"><span class="suf">%</span></div>
+          </div>
+          <div class="field">
+            <label for="iklan" data-i18n="lblAds"></label>
+            <div class="input-wrap"><span class="pre">Rp</span><input type="number" id="iklan" min="0" value="4000" inputmode="numeric"></div>
+            <div class="hint" data-i18n="hintAds"></div>
+          </div>
+          <div class="field">
+            <label for="retur" data-i18n="lblReturn"></label>
+            <div class="input-wrap"><input type="number" id="retur" min="0" max="100" value="3" inputmode="decimal"><span class="suf">%</span></div>
+          </div>
+          <div class="field">
+            <label for="pajak" data-i18n="lblTax"></label>
+            <div class="input-wrap"><input type="number" id="pajak" min="0" max="100" step="0.1" value="0.5" inputmode="decimal"><span class="suf">%</span></div>
+            <div class="hint" data-i18n="hintTax"></div>
+          </div>
+          <div class="field">
+            <label for="target" data-i18n="lblTarget"></label>
+            <div class="input-wrap"><span class="pre">Rp</span><input type="number" id="target" min="0" value="15000" inputmode="numeric"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="platforms">
+    <section class="card" aria-labelledby="h-shopee">
+      <div class="plat-head">
+        <h2 id="h-shopee">Shopee</h2>
+        <span class="tag" data-i18n="sample"></span>
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label for="s-komisi" data-i18n="lblCommission"></label>
+          <div class="input-wrap"><input type="number" id="s-komisi" min="0" max="100" step="0.1" value="7" inputmode="decimal"><span class="suf">%</span></div>
+        </div>
+        <div class="field">
+          <label for="s-payment" data-i18n="lblPayment"></label>
+          <div class="input-wrap"><input type="number" id="s-payment" min="0" max="100" step="0.1" value="0" inputmode="decimal"><span class="suf">%</span></div>
+        </div>
+        <div class="field">
+          <label for="s-admin" data-i18n="lblAdmin"></label>
+          <div class="input-wrap"><span class="pre">Rp</span><input type="number" id="s-admin" min="0" value="1000" inputmode="numeric"></div>
+        </div>
+      </div>
+      <div id="out-shopee"></div>
+    </section>
+
+    <section class="card" aria-labelledby="h-tiktok">
+      <div class="plat-head">
+        <h2 id="h-tiktok">TikTok Shop</h2>
+        <span class="tag" data-i18n="sample"></span>
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label for="t-komisi" data-i18n="lblCommission"></label>
+          <div class="input-wrap"><input type="number" id="t-komisi" min="0" max="100" step="0.1" value="6" inputmode="decimal"><span class="suf">%</span></div>
+        </div>
+        <div class="field">
+          <label for="t-payment" data-i18n="lblPayment"></label>
+          <div class="input-wrap"><input type="number" id="t-payment" min="0" max="100" step="0.1" value="0" inputmode="decimal"><span class="suf">%</span></div>
+        </div>
+        <div class="field">
+          <label for="t-admin" data-i18n="lblAdmin"></label>
+          <div class="input-wrap"><span class="pre">Rp</span><input type="number" id="t-admin" min="0" value="1000" inputmode="numeric"></div>
+        </div>
+      </div>
+      <div id="out-tiktok"></div>
+    </section>
+  </div>
+
+  <footer id="footer"></footer>
+</div>
+
+<script>
+  const I18N = {
+    id: {
+      title: "Kalkulator HPP & Margin Seller",
+      lead: "Isi modal dan biaya produk sekali, lalu lihat profit bersih per pcs di Shopee dan TikTok Shop. Angka di bagian platform itu contoh, cek lagi di Seller Center lu.",
+      langBtn: "English",
+      rateNote: "Saat ganti bahasa, angka diubah pakai kurs contoh 1 USD = Rp16.000.",
+      sec1: "1. Data produk",
+      lblModal: "Harga modal per pcs",
+      lblPack: "Packing per pcs",
+      lblLabor: "Tenaga atau overhead per pcs",
+      lblShip: "Ongkir yang lu tanggung per order",
+      hintShip: "Isi kalau ada subsidi ongkir dari lu.",
+      lblPrice: "Harga jual (tercantum)",
+      lblVoucher: "Diskon atau voucher dari lu",
+      lblAds: "Iklan per order",
+      hintAds: "Estimasi biaya iklan dibagi jumlah order.",
+      lblReturn: "Persen retur atau gagal kirim",
+      lblTax: "Pajak dari omzet",
+      hintTax: "UMKM PPh final biasanya 0,5%. Sesuaikan status lu.",
+      lblTarget: "Target profit per pcs",
+      sample: "Contoh biaya",
+      lblCommission: "Komisi",
+      lblPayment: "Biaya pembayaran",
+      lblAdmin: "Biaya admin tetap per order",
+      rowModal: "Modal produk",
+      rowPack: "Packing",
+      rowLabor: "Tenaga atau overhead",
+      rowShip: "Ongkir ditanggung lu",
+      rowFee: "Komisi dan pembayaran",
+      rowAdmin: "Admin tetap",
+      rowAds: "Iklan",
+      rowReturn: "Retur atau gagal kirim",
+      rowTax: "Pajak",
+      rowTotal: "Total biaya",
+      margin: "margin",
+      vBad: "Rugi", vWarn: "Tipis", vOk: "Sehat", vNone: "Belum bisa dihitung",
+      subBad: "Biaya lebih besar dari yang diterima.",
+      subWarn: "Sisa untung kecil, rawan rugi saat ada promo.",
+      subOk: "Sisa untung cukup buat kerja dan iklan.",
+      subNone: "Cek lagi isian harga dan biaya.",
+      minPrice: "Harga jual minimum (impas)",
+      targetPrice: "Harga jual untuk target {x}",
+      errTax: "Komisi dan pajak total 100% atau lebih, jadi harga tidak bisa dihitung.",
+      footer: "Margin dihitung dari omzet setelah diskon. Di bawah 0% berarti rugi, di bawah 10% biasanya tipis buat kebanyakan kategori. Harga jual minimum itu titik impas, sedangkan harga target sudah termasuk profit yang lu mau. Biaya platform bisa berubah sewaktu-waktu, jadi isi sesuai angka terbaru di Seller Center."
+    },
+    en: {
+      title: "Margin Calculator for Sellers",
+      lead: "Enter your product costs once, then see the net profit per unit on Shopee and TikTok Shop. Platform fees here are examples, so check your Seller Center for current rates.",
+      langBtn: "Bahasa Indonesia",
+      rateNote: "When switching language, amounts are converted at an example rate of 1 USD = IDR 16,000.",
+      sec1: "1. Product data",
+      lblModal: "Cost price per unit",
+      lblPack: "Packaging per unit",
+      lblLabor: "Labor or overhead per unit",
+      lblShip: "Shipping you cover per order",
+      hintShip: "Fill in if you subsidize shipping.",
+      lblPrice: "Listed selling price",
+      lblVoucher: "Discount or voucher from you",
+      lblAds: "Ads per order",
+      hintAds: "Estimated ad spend divided by the number of orders.",
+      lblReturn: "Return or failed delivery rate",
+      lblTax: "Tax on revenue",
+      hintTax: "Final income tax for small businesses is usually 0.5%. Adjust to your status.",
+      lblTarget: "Target profit per unit",
+      sample: "Sample fees",
+      lblCommission: "Commission",
+      lblPayment: "Payment fee",
+      lblAdmin: "Fixed admin fee per order",
+      rowModal: "Product cost",
+      rowPack: "Packaging",
+      rowLabor: "Labor or overhead",
+      rowShip: "Shipping you cover",
+      rowFee: "Commission and payment",
+      rowAdmin: "Fixed admin fee",
+      rowAds: "Ads",
+      rowReturn: "Returns or failed deliveries",
+      rowTax: "Tax",
+      rowTotal: "Total costs",
+      margin: "margin",
+      vBad: "Loss", vWarn: "Thin", vOk: "Healthy", vNone: "Can't calculate yet",
+      subBad: "Costs are higher than what you receive.",
+      subWarn: "Small margin, at risk of loss during promos.",
+      subOk: "Enough margin left to cover work and ads.",
+      subNone: "Check the price and cost inputs.",
+      minPrice: "Minimum selling price (break-even)",
+      targetPrice: "Selling price for a {x} target",
+      errTax: "Commission and tax add up to 100% or more, so the price can't be calculated.",
+      footer: "Margin is calculated from revenue after discounts. Below 0% means a loss, and below 10% is usually thin for most categories. The minimum selling price is the break-even point, while the target price includes the profit you want. Platform fees can change at any time, so enter the latest numbers from Seller Center."
+    }
+  };
+
+  let lang = (navigator.language || "id").toLowerCase().startsWith("id") ? "id" : "en";
+
+  const $ = (id) => document.getElementById(id);
+
+  function T(key, vars) {
+    let s = I18N[lang][key] ?? I18N.en[key] ?? key;
+    if (vars) Object.keys(vars).forEach(k => { s = s.replace("{" + k + "}", vars[k]); });
+    return s;
+  }
+
+  const num = (id) => {
+    const v = parseFloat($(id).value);
+    return Number.isFinite(v) && v >= 0 ? v : 0;
+  };
+
+  const fmt = (n) => lang === "id"
+    ? new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(Math.round(n))
+    : new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
+
+  const MONEY_IDS = ["modal", "pack", "tenaga", "ongkir", "harga", "iklan", "target", "s-admin", "t-admin"];
+  const IDR_PER_USD = 16000;
+
+  function convertMoney(toEn) {
+    MONEY_IDS.forEach(id => {
+      const v = parseFloat($(id).value);
+      if (!Number.isFinite(v)) return;
+      $(id).value = toEn
+        ? (Math.round((v / IDR_PER_USD) * 100) / 100).toString()
+        : (Math.round((v * IDR_PER_USD) / 100) * 100).toString();
+    });
+  }
+
+  const pct = (n) => {
+    if (!Number.isFinite(n)) return "–";
+    const s = (n * 100).toFixed(1);
+    return (lang === "id" ? s.replace(".", ",") : s) + "%";
+  };
+
+  function applyStatic() {
+    document.documentElement.lang = lang;
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+      el.textContent = T(el.dataset.i18n);
+    });
+    $("ttl").textContent = T("title");
+    $("lead").textContent = T("lead");
+    $("langBtn").textContent = T("langBtn");
+    $("langBtn").setAttribute("aria-label", lang === "id" ? "Switch to English" : "Ganti ke Bahasa Indonesia");
+    $("footer").textContent = T("footer") + " " + T("rateNote");
+    document.querySelectorAll(".pre").forEach(s => { s.textContent = lang === "id" ? "Rp" : "$"; });
+    MONEY_IDS.forEach(id => { $(id).step = lang === "id" ? "100" : "0.01"; });
+  }
+
+  function productInputs() {
+    return {
+      modal: num("modal"),
+      pack: num("pack"),
+      tenaga: num("tenaga"),
+      ongkir: num("ongkir"),
+      harga: num("harga"),
+      voucher: num("voucher"),
+      iklan: num("iklan"),
+      retur: num("retur"),
+      pajak: num("pajak"),
+      target: num("target")
+    };
+  }
+
+  function calc(p, f) {
+    const H = p.harga;
+    const vs = Math.min(p.voucher, 99.9) / 100;
+    const N = H * (1 - vs);
+
+    const feePct = (f.komisi + f.payment) / 100;
+    const taxPct = p.pajak / 100;
+    const varPct = feePct + taxPct;
+
+    const feeRp = N * feePct;
+    const taxRp = N * taxPct;
+    const returRp = (p.retur / 100) * (p.modal + p.pack + p.tenaga + p.ongkir);
+
+    const rows = [
+      ["rowModal", p.modal],
+      ["rowPack", p.pack],
+      ["rowLabor", p.tenaga],
+      ["rowShip", p.ongkir],
+      ["rowFee", feeRp],
+      ["rowAdmin", f.admin],
+      ["rowAds", p.iklan],
+      ["rowReturn", returRp],
+      ["rowTax", taxRp]
+    ];
+    const total = rows.reduce((s, r) => s + r[1], 0);
+    const profit = N - total;
+    const margin = N > 0 ? profit / N : NaN;
+
+    const fixed = p.modal + p.pack + p.tenaga + p.ongkir + f.admin + p.iklan + returRp;
+    const canSolve = varPct < 1;
+    const beN = canSolve ? fixed / (1 - varPct) : NaN;
+    const tgN = canSolve ? (fixed + p.target) / (1 - varPct) : NaN;
+    const beH = canSolve ? beN / (1 - vs) : NaN;
+    const tgH = canSolve ? tgN / (1 - vs) : NaN;
+
+    return { N, rows, total, profit, margin, beH, tgH, canSolve };
+  }
+
+  function verdict(margin, profit) {
+    if (!Number.isFinite(margin)) return { cls: "", label: T("vNone"), sub: T("subNone") };
+    if (profit < 0) return { cls: "bad", label: T("vBad"), sub: T("subBad") };
+    if (margin < 0.1) return { cls: "warn", label: T("vWarn"), sub: T("subWarn") };
+    return { cls: "ok", label: T("vOk"), sub: T("subOk") };
+  }
+
+  function el(tag, cls, text) {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined) n.textContent = text;
+    return n;
+  }
+
+  function renderPlatform(outId, res, p) {
+    const box = $(outId);
+    box.innerHTML = "";
+
+    const v = verdict(res.margin, res.profit);
+    const head = el("div", "verdict " + v.cls);
+    const textBox = el("div");
+    textBox.append(el("div", "label", v.label), el("div", "sub", v.sub));
+    head.append(el("span", "dot"), textBox);
+    box.appendChild(head);
+
+    const big = el("div", "profit-big");
+    big.append(
+      el("span", "amt", fmt(res.profit)),
+      el("span", "pct", T("margin") + " " + pct(res.margin))
+    );
+    box.appendChild(big);
+
+    const list = el("ul", "rows");
+    res.rows.forEach(([key, val]) => {
+      const li = el("li");
+      li.append(el("span", "", T(key)), el("span", "", "−" + fmt(val)));
+      list.appendChild(li);
+    });
+    const tot = el("li", "total");
+    tot.append(el("span", "", T("rowTotal")), el("span", "", fmt(res.total)));
+    list.appendChild(tot);
+    box.appendChild(list);
+
+    const targets = el("div", "targets");
+    const t1 = el("div", "target");
+    t1.append(el("div", "k", T("minPrice")), el("div", "v", res.canSolve ? fmt(res.beH) : "–"));
+    const t2 = el("div", "target");
+    t2.append(el("div", "k", T("targetPrice", { x: fmt(p.target) })), el("div", "v", res.canSolve ? fmt(res.tgH) : "–"));
+    targets.append(t1, t2);
+    box.appendChild(targets);
+
+    if (!res.canSolve) {
+      box.appendChild(el("div", "error", T("errTax")));
+    }
+  }
+
+  function update() {
+    const p = productInputs();
+    const shopee = calc(p, { komisi: num("s-komisi"), payment: num("s-payment"), admin: num("s-admin") });
+    const tiktok = calc(p, { komisi: num("t-komisi"), payment: num("t-payment"), admin: num("t-admin") });
+    renderPlatform("out-shopee", shopee, p);
+    renderPlatform("out-tiktok", tiktok, p);
+  }
+
+  function render() {
+    applyStatic();
+    update();
+  }
+
+  $("langBtn").addEventListener("click", () => {
+    const goingEn = lang === "id";
+    convertMoney(goingEn);
+    lang = goingEn ? "en" : "id";
+    render();
+  });
+
+  document.querySelectorAll("input").forEach(i => i.addEventListener("input", update));
+
+  if (lang === "en") convertMoney(true);
+  render();
+</script>
+</body>
+</html>
