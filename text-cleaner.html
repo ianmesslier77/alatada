@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Text Cleaner — Free Online &amp; 100% Client-Side | Alatada</title>
+<meta name="description" content="Fix extra spaces, punctuation, and letter case in one click. 100% private in your browser with zero server uploads. Fast, free, and no signup required.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #F1F3F5;
+    --card: #FFFFFF;
+    --ink: #16202A;
+    --muted: #5E6B78;
+    --line: #D6DCE2;
+    --accent: #0E7C86;
+    --accent-ink: #FFFFFF;
+    --radius: 14px;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #0F1418;
+      --card: #171D23;
+      --ink: #E6ECF1;
+      --muted: #97A4B1;
+      --line: #2A333C;
+      --accent: #4FC3CC;
+      --accent-ink: #0F1418;
+      color-scheme: dark;
+    }
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  }
+
+  .wrap { max-width: 1000px; margin: 0 auto; padding: 32px 20px 48px; }
+
+  .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+  h1 { margin: 0 0 6px; font-size: clamp(1.6rem, 4vw, 2.1rem); letter-spacing: -0.01em; }
+  .lead { margin: 0; color: var(--muted); line-height: 1.5; max-width: 58ch; }
+
+  .lang {
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
+    font: 700 0.86rem "Atkinson Hyperlegible", sans-serif;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .lang:hover { border-color: var(--accent); }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
+
+  .options { display: grid; grid-template-columns: 1fr; gap: 16px; margin-bottom: 18px; }
+  @media (min-width: 720px) { .options { grid-template-columns: 1fr 1fr; } }
+
+  .options h2 { margin: 0 0 10px; font-size: 0.9rem; color: var(--muted); font-weight: 700; }
+
+  .check { display: flex; align-items: center; gap: 10px; padding: 6px 0; font-size: 0.95rem; cursor: pointer; }
+  .check input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); flex-shrink: 0; }
+
+  select {
+    width: 100%;
+    height: 42px;
+    padding: 0 10px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--paper);
+    color: var(--ink);
+    font: inherit;
+  }
+
+  .editors { display: grid; grid-template-columns: 1fr; gap: 16px; }
+  @media (min-width: 820px) { .editors { grid-template-columns: 1fr 1fr; } }
+
+  .pane-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; flex-wrap: wrap; }
+  .pane-head h2 { margin: 0; font-size: 0.95rem; }
+
+  textarea {
+    width: 100%;
+    min-height: 260px;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--paper);
+    color: var(--ink);
+    font: 400 0.98rem/1.6 "Atkinson Hyperlegible", system-ui, sans-serif;
+    resize: vertical;
+    white-space: pre-wrap;
+  }
+  textarea.output { background: var(--card); }
+
+  .stats {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+    font-size: 0.82rem;
+    color: var(--muted);
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+  }
+
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  button {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 9px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    font-size: 0.88rem;
+    font-weight: 700;
+  }
+  button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  button:hover { filter: brightness(0.97); }
+  button:focus-visible, select:focus-visible, textarea:focus-visible, input:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .toast { min-height: 1.2em; margin-top: 8px; font-size: 0.85rem; color: var(--accent); }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1 data-i18n="title"></h1>
+      <p class="lead" data-i18n="lead"></p>
+    </div>
+    <button type="button" class="lang" id="langBtn"></button>
+  </header>
+
+  <div class="options">
+    <div class="card">
+      <h2 data-i18n="secSpace"></h2>
+      <label class="check"><input type="checkbox" data-opt="invisible" checked> <span data-i18n="optInvisible"></span></label>
+      <label class="check"><input type="checkbox" data-opt="tabs" checked> <span data-i18n="optTabs"></span></label>
+      <label class="check"><input type="checkbox" data-opt="multiSpace" checked> <span data-i18n="optMultiSpace"></span></label>
+      <label class="check"><input type="checkbox" data-opt="trimLines" checked> <span data-i18n="optTrim"></span></label>
+      <label class="check"><input type="checkbox" data-opt="blankLines" checked> <span data-i18n="optBlank"></span></label>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="secStyle"></h2>
+      <label class="check"><input type="checkbox" data-opt="punct" checked> <span data-i18n="optPunct"></span></label>
+      <label class="check"><input type="checkbox" data-opt="sentenceCase" checked> <span data-i18n="optSentence"></span></label>
+      <label class="check"><input type="checkbox" data-opt="quotes" checked> <span data-i18n="optQuotes"></span></label>
+      <label class="check"><input type="checkbox" data-opt="bullets" checked> <span data-i18n="optBullets"></span></label>
+      <div style="margin-top:10px">
+        <select id="caseMode" data-i18n-aria="caseAria">
+          <option value="none" data-i18n="caseNone"></option>
+          <option value="lower" data-i18n="caseLower"></option>
+          <option value="upper" data-i18n="caseUpper"></option>
+          <option value="title" data-i18n="caseTitle"></option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="editors">
+    <div>
+      <div class="pane-head">
+        <h2 data-i18n="paneIn"></h2>
+        <div class="actions">
+          <button type="button" id="sample" data-i18n="btnSample"></button>
+          <button type="button" id="clearIn" data-i18n="btnClear"></button>
+        </div>
+      </div>
+      <textarea id="input" data-i18n-ph="placeholder" data-i18n-aria="paneIn"></textarea>
+      <div class="stats" id="statsIn"></div>
+    </div>
+
+    <div>
+      <div class="pane-head">
+        <h2 data-i18n="paneOut"></h2>
+        <div class="actions">
+          <button type="button" id="copy" class="primary" data-i18n="btnCopy"></button>
+          <button type="button" id="useOut" data-i18n="btnUse"></button>
+        </div>
+      </div>
+      <textarea id="output" class="output" readonly data-i18n-aria="paneOut"></textarea>
+      <div class="stats" id="statsOut"></div>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const I18N = {
+    id: {
+      title: "Pembersih & Perapih Teks",
+      lead: "Tempel teks yang berantakan, centang yang mau dibenahi, lalu salin hasilnya. Cocok buat caption, naskah, atau hasil copy-paste dari PDF.",
+      langBtn: "English",
+      secSpace: "Rapikan spasi dan baris",
+      optInvisible: "Hapus karakter tak terlihat",
+      optTabs: "Ganti tab jadi spasi",
+      optMultiSpace: "Hapus spasi ganda",
+      optTrim: "Hapus spasi di awal dan akhir baris",
+      optBlank: "Batasi baris kosong jadi satu",
+      secStyle: "Rapikan tanda baca dan gaya",
+      optPunct: "Benahi spasi sebelum dan sesudah tanda baca",
+      optSentence: "Huruf besar di awal kalimat",
+      optQuotes: "Ubah kutip lurus jadi kutip keriting",
+      optBullets: "Seragamkan poin daftar jadi •",
+      caseAria: "Pilih gaya huruf",
+      caseNone: "Huruf asli",
+      caseLower: "semua huruf kecil",
+      caseUpper: "SEMUA HURUF BESAR",
+      caseTitle: "Judul Setiap Kata",
+      paneIn: "Teks asli",
+      paneOut: "Hasil rapi",
+      btnSample: "Isi contoh",
+      btnClear: "Kosongkan",
+      btnCopy: "Salin hasil",
+      btnUse: "Pakai jadi input",
+      placeholder: "Tempel teks lu di sini...",
+      statWords: "{n} kata",
+      statChars: "{n} karakter",
+      statSentences: "{n} kalimat",
+      statLines: "{n} baris",
+      toastCopied: "Hasil sudah disalin ✅",
+      toastEmpty: "Belum ada teks untuk disalin.",
+      toastUsed: "Hasil dipakai sebagai teks asli.",
+      sample: "halo   semua,selamat datang di toko kami!!  promo    hari ini cuma sampai jam 9 malam .jangan lupa  cek stok dulu ya.\n\n\n\"Gratis ongkir\" berlaku untuk pembelian di atas 100 ribu.\n  - kopi susu\n* teh tarik\n• roti bakar\n\n  kunjungi kami di   tokokami.id   atau hubungi admin."
+    },
+    en: {
+      title: "Text Cleaner",
+      lead: "Paste messy text, tick what you want fixed, then copy the result. Great for captions, drafts, or text copied from a PDF.",
+      langBtn: "Bahasa Indonesia",
+      secSpace: "Tidy spacing and lines",
+      optInvisible: "Remove invisible characters",
+      optTabs: "Replace tabs with spaces",
+      optMultiSpace: "Remove double spaces",
+      optTrim: "Trim spaces at the start and end of lines",
+      optBlank: "Limit blank lines to one",
+      secStyle: "Tidy punctuation and style",
+      optPunct: "Fix spaces before and after punctuation",
+      optSentence: "Capitalize the first letter of sentences",
+      optQuotes: "Turn straight quotes into curly quotes",
+      optBullets: "Make list bullets consistent (•)",
+      caseAria: "Choose letter case",
+      caseNone: "Original case",
+      caseLower: "all lowercase",
+      caseUpper: "ALL UPPERCASE",
+      caseTitle: "Title Case Each Word",
+      paneIn: "Original text",
+      paneOut: "Cleaned result",
+      btnSample: "Load example",
+      btnClear: "Clear",
+      btnCopy: "Copy result",
+      btnUse: "Use as input",
+      placeholder: "Paste your text here...",
+      statWords: "{n} words",
+      statChars: "{n} characters",
+      statSentences: "{n} sentences",
+      statLines: "{n} lines",
+      toastCopied: "Result copied ✅",
+      toastEmpty: "There's no text to copy yet.",
+      toastUsed: "Result is now the original text.",
+      sample: "hello   everyone,welcome to our shop!!  today's promo only runs until 9 pm .don't forget  check the stock first.\n\n\n\"Free shipping\" applies to orders above 100k.\n  - iced coffee\n* milk tea\n• toasted bread\n\n  visit us at   ourshop.com   or contact the admin."
+    }
+  };
+
+  let lang = (navigator.language || "id").toLowerCase().startsWith("id") ? "id" : "en";
+  const T = (key, vars) => {
+    let s = I18N[lang][key] ?? I18N.en[key] ?? key;
+    if (vars) Object.keys(vars).forEach(k => { s = s.replace("{" + k + "}", vars[k]); });
+    return s;
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const opts = () => {
+    const o = {};
+    document.querySelectorAll("[data-opt]").forEach(cb => o[cb.dataset.opt] = cb.checked);
+    return o;
+  };
+
+  function titleCase(s) {
+    return s.replace(/\p{L}[\p{L}'’]*/gu, w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase());
+  }
+
+  function clean(raw, o, caseMode) {
+    let t = raw.replace(/\r\n?/g, "\n");
+
+    if (o.invisible) t = t.replace(/[\u200B-\u200D\uFEFF\u00AD]/g, "");
+    if (o.tabs) t = t.replace(/\t/g, " ");
+    if (o.trimLines) t = t.split("\n").map(l => l.trim()).join("\n");
+    if (o.multiSpace) t = t.split("\n").map(l => l.replace(/[ \u00A0]{2,}/g, " ")).join("\n");
+    if (o.bullets) t = t.replace(/^(\s*)[-*•]\s+/gm, "$1• ");
+    if (o.blankLines) t = t.replace(/\n{3,}/g, "\n\n");
+
+    if (o.punct) {
+      t = t.replace(/[ \t]+([.,!?;:])/g, "$1");
+      t = t.replace(/([,;:!?])(?=[A-Za-zÀ-ÿ])/g, "$1 ");
+      t = t.replace(/\.(?=[A-Z])/g, ". ");
+    }
+
+    if (o.quotes) {
+      t = t.replace(/(^|[\s(\[])"/gm, "$1“").replace(/"/g, "”");
+    }
+
+    if (caseMode === "lower") t = t.toLowerCase();
+    if (caseMode === "upper") t = t.toUpperCase();
+    if (caseMode === "title") t = titleCase(t);
+
+    if (o.sentenceCase && caseMode === "none") {
+      t = t.replace(/(^|[.!?]\s+|\n\s*)(\p{Ll})/gu, (m, a, b) => a + b.toUpperCase());
+    }
+
+    if (o.trimLines) t = t.split("\n").map(l => l.replace(/\s+$/, "")).join("\n");
+
+    return t.trim();
+  }
+
+  function countStats(text) {
+    const trimmed = text.trim();
+    const words = trimmed ? trimmed.split(/\s+/).length : 0;
+    const chars = text.length;
+    const lines = text ? text.split("\n").length : 0;
+    const sentences = trimmed ? (trimmed.match(/[.!?]+(\s|$)/g) || []).length || 1 : 0;
+    return { words, chars, lines, sentences };
+  }
+
+  function renderStats(el, s) {
+    el.innerHTML = "";
+    [
+      T("statWords", { n: s.words }),
+      T("statChars", { n: s.chars }),
+      T("statSentences", { n: s.sentences }),
+      T("statLines", { n: s.lines })
+    ].forEach(txt => {
+      const span = document.createElement("span");
+      span.textContent = txt;
+      el.appendChild(span);
+    });
+  }
+
+  function update() {
+    const raw = $("input").value;
+    const result = clean(raw, opts(), $("caseMode").value);
+    $("output").value = result;
+    renderStats($("statsIn"), countStats(raw));
+    renderStats($("statsOut"), countStats(result));
+  }
+
+  function toast(msg) {
+    $("toast").textContent = msg;
+    clearTimeout(toast.t);
+    toast.t = setTimeout(() => ($("toast").textContent = ""), 2000);
+  }
+
+  async function copyOutput() {
+    const text = $("output").value;
+    if (!text) { toast(T("toastEmpty")); return; }
+    try {
+      await navigator.clipboard.writeText(text);
+      toast(T("toastCopied"));
+    } catch (e) {
+      $("output").select();
+      document.execCommand("copy");
+      toast(T("toastCopied"));
+    }
+  }
+
+  function applyStatic() {
+    document.documentElement.lang = lang;
+    document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = T(el.dataset.i18n); });
+    document.querySelectorAll("[data-i18n-ph]").forEach(el => { el.placeholder = T(el.dataset.i18nPh); });
+    document.querySelectorAll("[data-i18n-aria]").forEach(el => { el.setAttribute("aria-label", T(el.dataset.i18nAria)); });
+    $("langBtn").textContent = T("langBtn");
+    $("langBtn").setAttribute("aria-label", lang === "id" ? "Switch to English" : "Ganti ke Bahasa Indonesia");
+  }
+
+  document.querySelectorAll("[data-opt]").forEach(cb => cb.addEventListener("change", update));
+  $("caseMode").addEventListener("change", update);
+  $("input").addEventListener("input", update);
+
+  $("copy").addEventListener("click", copyOutput);
+
+  $("useOut").addEventListener("click", () => {
+    $("input").value = $("output").value;
+    update();
+    toast(T("toastUsed"));
+  });
+
+  $("sample").addEventListener("click", () => {
+    $("input").value = T("sample");
+    update();
+  });
+
+  $("clearIn").addEventListener("click", () => {
+    $("input").value = "";
+    update();
+    $("input").focus();
+  });
+
+  $("langBtn").addEventListener("click", () => {
+    lang = lang === "id" ? "en" : "id";
+    applyStatic();
+    update();
+  });
+
+  applyStatic();
+  update();
+</script>
+</body>
+</html>

@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Transfer PDF — Free Online &amp; 100% Client-Side | Alatada</title>
+<meta name="description" content="Merge bank transfer screenshots into a numbered PDF. 100% private in your browser with zero server uploads. Fast, free, and no signup required.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #ECEEEA;
+    --card: #FBFBF9;
+    --ink: #17221E;
+    --muted: #5F6B66;
+    --line: #D3D9D4;
+    --field: #F3F5F2;
+    --accent: #2F7D5B;
+    --accent-ink: #FFFFFF;
+    --bad: #B42318;
+    --radius: 14px;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #101513;
+      --card: #171D1A;
+      --ink: #E8EFEB;
+      --muted: #97A59E;
+      --line: #2C3632;
+      --field: #1D2420;
+      --accent: #5CC99A;
+      --accent-ink: #0F1613;
+      --bad: #FF8A80;
+      color-scheme: dark;
+    }
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  }
+
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 32px 20px 56px; }
+
+  .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+  h1 { margin: 0 0 6px; font-size: clamp(1.6rem, 4vw, 2.1rem); letter-spacing: -0.015em; }
+  .lead { margin: 0; color: var(--muted); line-height: 1.55; max-width: 64ch; }
+
+  .lang {
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
+    font: 600 0.86rem "Public Sans", sans-serif;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .lang:hover { border-color: var(--accent); }
+
+  .layout { display: grid; grid-template-columns: 1fr; gap: 20px; }
+  @media (min-width: 900px) { .layout { grid-template-columns: 1fr 1.1fr; align-items: start; } }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+  .card h2 { margin: 0 0 14px; font-size: 1rem; }
+  .card h3 { margin: 0; font-size: 0.92rem; }
+
+  .drop {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    text-align: center;
+    min-height: 130px;
+    padding: 18px;
+    border: 2px dashed var(--line);
+    border-radius: 12px;
+    background: var(--field);
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .drop strong { color: var(--ink); font-size: 1rem; }
+  .drop.over { border-color: var(--accent); color: var(--accent); }
+  .drop:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible, li:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .toolbar { display: flex; justify-content: space-between; align-items: center; margin: 14px 0 8px; font-size: 0.88rem; color: var(--muted); gap: 8px; }
+
+  .list { list-style: none; margin: 0; padding: 0; max-height: 420px; overflow-y: auto; display: grid; gap: 6px; }
+  .list li {
+    display: grid;
+    grid-template-columns: 26px 44px 1fr auto;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 8px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--card);
+    cursor: grab;
+  }
+  .list li.dragging { opacity: 0.45; }
+  .list li.drop-target { border-color: var(--accent); }
+  .num-pill { font: 500 0.8rem "IBM Plex Mono", ui-monospace, monospace; color: var(--accent); text-align: center; }
+  .thumb { width: 44px; height: 44px; object-fit: cover; border-radius: 6px; background: var(--field); border: 1px solid var(--line); }
+  .fname { font-size: 0.86rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row-btns { display: flex; gap: 4px; }
+
+  button {
+    font: inherit;
+    color: var(--ink);
+    cursor: pointer;
+    height: 34px;
+    min-width: 34px;
+    padding: 0 10px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    font-size: 0.86rem;
+    font-weight: 600;
+  }
+  button:hover:not(:disabled) { filter: brightness(0.97); }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); height: 44px; width: 100%; font-size: 0.98rem; }
+  button.ghost { color: var(--bad); }
+
+  .hint { font-size: 0.8rem; color: var(--muted); margin: 10px 0 0; line-height: 1.5; }
+
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 0.84rem; color: var(--muted); margin-bottom: 5px; }
+  input[type="text"], select {
+    width: 100%;
+    height: 42px;
+    padding: 0 10px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--field);
+    color: var(--ink);
+    font: inherit;
+  }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  .check { display: flex; align-items: center; gap: 10px; font-size: 0.92rem; padding: 4px 0; cursor: pointer; }
+  .check input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
+
+  .preview-head { display: flex; justify-content: space-between; align-items: center; margin: 18px 0 10px; gap: 10px; flex-wrap: wrap; }
+  .nav { display: flex; gap: 6px; align-items: center; font-size: 0.86rem; color: var(--muted); }
+
+  .sheet {
+    width: 100%;
+    max-width: 380px;
+    margin: 0 auto;
+    aspect-ratio: 210 / 297;
+    background: #FFFFFF;
+    color: #1C1C1C;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    box-shadow: 0 6px 18px rgba(0,0,0,.08);
+    padding: 5%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .sheet-head { display: flex; justify-content: space-between; font-size: clamp(8px, 2.4vw, 11px); font-weight: 700; padding-bottom: 2%; border-bottom: 1px solid #DDD; margin-bottom: 2.5%; }
+  .sheet-head span:last-child { font-weight: 400; color: #666; }
+  .sheet-grid { flex: 1; display: grid; gap: 2%; min-height: 0; }
+  .cell { position: relative; border: 1px solid #D4D4D4; border-radius: 2px; background: #FAFAFA; overflow: hidden; min-height: 0; display: flex; align-items: center; justify-content: center; }
+  .cell img { max-width: 100%; max-height: calc(100% - 9%); object-fit: contain; margin-top: 9%; }
+  .cell.empty { border-style: dashed; background: transparent; }
+  .badge {
+    position: absolute;
+    top: 3%;
+    left: 3%;
+    background: var(--accent);
+    color: #FFFFFF;
+    font: 600 clamp(7px, 1.9vw, 10px) "IBM Plex Mono", ui-monospace, monospace;
+    padding: 1px 4px;
+    border-radius: 3px;
+  }
+  .empty-sheet { margin: auto; color: #888; font-size: 0.85rem; text-align: center; padding: 0 10%; }
+
+  .export { margin-top: 18px; }
+  .status { min-height: 1.3em; margin-top: 10px; font-size: 0.86rem; color: var(--muted); text-align: center; }
+  .status.error { color: var(--bad); }
+
+  footer { margin-top: 24px; font-size: 0.8rem; color: var(--muted); line-height: 1.6; }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1 data-i18n="title"></h1>
+      <p class="lead" data-i18n="lead"></p>
+    </div>
+    <button type="button" class="lang" id="langBtn"></button>
+  </header>
+
+  <div class="layout">
+    <section class="card" aria-labelledby="h-masuk">
+      <h2 id="h-masuk" data-i18n="sec1"></h2>
+
+      <div class="drop" id="drop" tabindex="0" role="button" data-i18n-aria="dropAria">
+        <strong data-i18n="dropMain"></strong>
+        <span data-i18n="dropSub"></span>
+        <span data-i18n="dropFormats"></span>
+      </div>
+      <input type="file" id="file" accept="image/*" multiple hidden>
+
+      <div class="toolbar">
+        <span id="count"></span>
+        <button type="button" class="ghost" id="clear" data-i18n="clearAll"></button>
+      </div>
+
+      <ol class="list" id="list"></ol>
+      <p class="hint" data-i18n="hintReorder"></p>
+    </section>
+
+    <section class="card" aria-labelledby="h-atur">
+      <h2 id="h-atur" data-i18n="sec2"></h2>
+
+      <div class="field">
+        <label for="title" data-i18n="lblTitle"></label>
+        <input type="text" id="title" value="Rekap Bukti Transfer">
+      </div>
+
+      <div class="grid2">
+        <div class="field">
+          <label for="cols" data-i18n="lblCols"></label>
+          <select id="cols">
+            <option value="1" data-i18n="opt1Col"></option>
+            <option value="2" selected data-i18n="opt2Col"></option>
+            <option value="3" data-i18n="opt3Col"></option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="rows" data-i18n="lblRows"></label>
+          <select id="rows">
+            <option value="1" data-i18n="opt1Row"></option>
+            <option value="2" data-i18n="opt2Row"></option>
+            <option value="3" selected data-i18n="opt3Row"></option>
+            <option value="4" data-i18n="opt4Row"></option>
+          </select>
+        </div>
+      </div>
+
+      <label class="check"><input type="checkbox" id="showNum" checked> <span data-i18n="chkNum"></span></label>
+      <label class="check"><input type="checkbox" id="showHeader" checked> <span data-i18n="chkHeader"></span></label>
+
+      <div class="preview-head">
+        <h3 data-i18n="previewTitle"></h3>
+        <div class="nav">
+          <button type="button" id="prev" data-i18n-aria="prevAria">←</button>
+          <span id="pageInfo">–</span>
+          <button type="button" id="next" data-i18n-aria="nextAria">→</button>
+        </div>
+      </div>
+
+      <div class="sheet" id="sheet"></div>
+
+      <div class="export">
+        <button type="button" class="primary" id="export" data-i18n="exportBtn"></button>
+        <div class="status" id="status" role="status" aria-live="polite"></div>
+      </div>
+    </section>
+  </div>
+
+  <footer data-i18n="footer"></footer>
+</div>
+
+<script>
+  const I18N = {
+    id: {
+      title: "Penggabung & Perapi Bukti Transfer ke PDF",
+      lead: "Masukin screenshot bukti transfer yang berantakan, atur urutannya, lalu jadi satu PDF dengan grid seragam dan nomor urut. Siap diprint atau dikirim sebagai laporan.",
+      langBtn: "English",
+      sec1: "1. Masukin screenshot",
+      dropMain: "Seret screenshot ke sini",
+      dropSub: "atau klik untuk pilih. Bisa banyak sekaligus.",
+      dropFormats: "PNG, JPG, WEBP. HEIC belum didukung, ubah dulu ke JPG.",
+      dropAria: "Pilih atau seret gambar ke sini",
+      clearAll: "Hapus semua",
+      listAria: "Daftar bukti transfer",
+      hintReorder: "Seret baris buat ngubah urutan, atau pakai tombol ↑ dan ↓ (lebih enak di HP).",
+      sec2: "2. Atur tampilan",
+      lblTitle: "Judul di tiap halaman",
+      defaultTitle: "Rekap Bukti Transfer",
+      lblCols: "Kolom",
+      lblRows: "Baris per halaman",
+      opt1Col: "1 kolom", opt2Col: "2 kolom", opt3Col: "3 kolom",
+      opt1Row: "1 baris", opt2Row: "2 baris", opt3Row: "3 baris", opt4Row: "4 baris",
+      chkNum: "Tampilkan nomor urut di tiap bukti",
+      chkHeader: "Tampilkan judul dan nomor halaman",
+      previewTitle: "Pratinjau halaman",
+      prevAria: "Halaman sebelumnya",
+      nextAria: "Halaman berikutnya",
+      pageInfo: "Hal {a} / {b}",
+      noImages: "Belum ada gambar",
+      emptySheet: "Pratinjau muncul di sini begitu lu masukin screenshot.",
+      sheetPage: "Halaman {a} dari {b}",
+      exportBtn: "Buat PDF dan simpan",
+      count: "{n} bukti",
+      moveUp: "Naikkan urutan {name}",
+      moveDown: "Turunkan urutan {name}",
+      remove: "Hapus {name}",
+      emptyList: "Belum ada gambar. Masukin dulu di kiri, nanti muncul di sini.",
+      statusCleared: "Semua bukti sudah dihapus.",
+      statusSkipped: "{n} file dilewati karena bukan gambar",
+      statusAdded: "{n} gambar ditambahkan",
+      statusFailed: "{n} gambar nggak bisa dibuka, coba ubah ke PNG atau JPG",
+      statusNone: "Masukin screenshot dulu ya.",
+      statusNoLib: "Library PDF belum kemuat. Refresh halaman lalu coba lagi.",
+      statusBuilding: "Menyusun bukti {i} dari {n}...",
+      statusSaving: "PDF siap, lagi disimpan...",
+      statusSaved: "PDF tersimpan ✅",
+      statusFail: "Gagal bikin PDF: ",
+      statusUnknown: "error tidak dikenal",
+      statusNoSave: "Belum bisa nyimpen PDF di browser ini. Coba browser lain.",
+      pdfPage: "Halaman {a} dari {b}",
+      fileBase: "rekap-bukti-transfer",
+      footer: "Semua proses jalan di browser lu, gambar nggak diunggah ke mana pun. Gambar dikecilkan sedikit biar PDF nggak kebesaran, tapi tetap kebaca jelas untuk bukti transfer.",
+      locale: "id-ID"
+    },
+    en: {
+      title: "Transfer Proof Merger & Layout to PDF",
+      lead: "Add messy transfer screenshots, set their order, and get one PDF with a uniform grid and item numbers. Ready to print or send as a report.",
+      langBtn: "Bahasa Indonesia",
+      sec1: "1. Add screenshots",
+      dropMain: "Drag screenshots here",
+      dropSub: "or click to choose. You can select many at once.",
+      dropFormats: "PNG, JPG, WEBP. HEIC isn't supported, convert to JPG first.",
+      dropAria: "Choose or drag images here",
+      clearAll: "Clear all",
+      listAria: "Transfer proof list",
+      hintReorder: "Drag rows to reorder, or use the ↑ and ↓ buttons (easier on phones).",
+      sec2: "2. Layout settings",
+      lblTitle: "Title on each page",
+      defaultTitle: "Transfer Proof Recap",
+      lblCols: "Columns",
+      lblRows: "Rows per page",
+      opt1Col: "1 column", opt2Col: "2 columns", opt3Col: "3 columns",
+      opt1Row: "1 row", opt2Row: "2 rows", opt3Row: "3 rows", opt4Row: "4 rows",
+      chkNum: "Show item numbers on each proof",
+      chkHeader: "Show title and page numbers",
+      previewTitle: "Page preview",
+      prevAria: "Previous page",
+      nextAria: "Next page",
+      pageInfo: "Page {a} / {b}",
+      noImages: "No images yet",
+      emptySheet: "The preview appears here once you add screenshots.",
+      sheetPage: "Page {a} of {b}",
+      exportBtn: "Create PDF and save",
+      count: "{n} proofs",
+      moveUp: "Move {name} up",
+      moveDown: "Move {name} down",
+      remove: "Remove {name}",
+      emptyList: "No images yet. Add some on the left and they'll show up here.",
+      statusCleared: "All proofs cleared.",
+      statusSkipped: "{n} files skipped (not images)",
+      statusAdded: "{n} images added",
+      statusFailed: "{n} images couldn't be opened, try converting to PNG or JPG",
+      statusNone: "Add some screenshots first.",
+      statusNoLib: "PDF library hasn't loaded. Refresh the page and try again.",
+      statusBuilding: "Arranging proof {i} of {n}...",
+      statusSaving: "PDF ready, saving...",
+      statusSaved: "PDF saved ✅",
+      statusFail: "Failed to create PDF: ",
+      statusUnknown: "unknown error",
+      statusNoSave: "Can't save the PDF in this browser. Try another browser.",
+      pdfPage: "Page {a} of {b}",
+      fileBase: "transfer-proof-recap",
+      footer: "Everything runs in your browser, and images aren't uploaded anywhere. Images are slightly downscaled so the PDF stays small, while still staying clear enough for transfer proofs.",
+      locale: "en-US"
+    }
+  };
+
+  let lang = (navigator.language || "id").toLowerCase().startsWith("id") ? "id" : "en";
+  const T = (key, vars) => {
+    let s = I18N[lang][key] ?? I18N.en[key] ?? key;
+    if (vars) Object.keys(vars).forEach(k => { s = s.replace("{" + k + "}", vars[k]); });
+    return s;
+  };
+
+  const PAGE_W = 210, PAGE_H = 297, MARGIN = 10, GAP = 4, HEAD_H = 14, LABEL_H = 7;
+  const ACCENT = [47, 125, 91];
+  const MAX_SIDE = 1600;
+
+  let items = [];
+  let pageIdx = 0;
+  let dragFrom = null;
+
+  const $ = (id) => document.getElementById(id);
+
+  function cfg() {
+    return {
+      cols: parseInt($("cols").value, 10),
+      rows: parseInt($("rows").value, 10),
+      title: $("title").value.trim() || T("defaultTitle"),
+      showNum: $("showNum").checked,
+      showHeader: $("showHeader").checked
+    };
+  }
+
+  function perPage() { const c = cfg(); return c.cols * c.rows; }
+  function pageCount() { return Math.max(1, Math.ceil(items.length / perPage())); }
+
+  function setStatus(msg, isError = false) {
+    const s = $("status");
+    s.textContent = msg;
+    s.className = "status" + (isError ? " error" : "");
+  }
+
+  function loadImage(file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => resolve({ url, img, name: file.name, w: img.naturalWidth, h: img.naturalHeight });
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error(file.name)); };
+      img.src = url;
+    });
+  }
+
+  async function addFiles(fileList) {
+    const all = [...fileList];
+    const images = all.filter(f => f.type.startsWith("image/"));
+    const skipped = all.length - images.length;
+    const failed = [];
+
+    for (const file of images) {
+      try {
+        items.push(await loadImage(file));
+      } catch (e) {
+        failed.push(e.message);
+      }
+      renderList();
+      renderPreview();
+    }
+
+    const parts = [];
+    if (images.length - failed.length) parts.push(T("statusAdded", { n: images.length - failed.length }));
+    if (skipped) parts.push(T("statusSkipped", { n: skipped }));
+    if (failed.length) parts.push(T("statusFailed", { n: failed.length }));
+    setStatus(parts.join(". ") + ".", failed.length > 0);
+  }
+
+  function moveItem(from, to) {
+    if (from === to || from < 0 || to < 0 || to >= items.length) return;
+    const [it] = items.splice(from, 1);
+    items.splice(to, 0, it);
+    renderList();
+    renderPreview();
+  }
+
+  function removeItem(i) {
+    URL.revokeObjectURL(items[i].url);
+    items.splice(i, 1);
+    const maxPage = pageCount() - 1;
+    if (pageIdx > maxPage) pageIdx = maxPage;
+    renderList();
+    renderPreview();
+  }
+
+  function clearAll() {
+    items.forEach(it => URL.revokeObjectURL(it.url));
+    items = [];
+    pageIdx = 0;
+    renderList();
+    renderPreview();
+    setStatus(T("statusCleared"));
+  }
+
+  function iconBtn(label, text, onClick, disabled) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = text;
+    b.setAttribute("aria-label", label);
+    b.disabled = !!disabled;
+    b.addEventListener("click", (e) => { e.stopPropagation(); onClick(); });
+    return b;
+  }
+
+  function renderList() {
+    const list = $("list");
+    list.innerHTML = "";
+    list.setAttribute("aria-label", T("listAria"));
+    $("count").textContent = T("count", { n: items.length });
+
+    if (!items.length) {
+      const li = document.createElement("li");
+      li.style.display = "block";
+      li.style.border = "none";
+      li.style.background = "transparent";
+      li.style.color = "var(--muted)";
+      li.style.fontSize = "0.9rem";
+      li.textContent = T("emptyList");
+      list.appendChild(li);
+      return;
+    }
+
+    items.forEach((it, i) => {
+      const li = document.createElement("li");
+      li.draggable = true;
+      li.tabIndex = 0;
+
+      const pill = document.createElement("span");
+      pill.className = "num-pill";
+      pill.textContent = String(i + 1);
+
+      const thumb = document.createElement("img");
+      thumb.className = "thumb";
+      thumb.src = it.url;
+      thumb.alt = "";
+
+      const name = document.createElement("span");
+      name.className = "fname";
+      name.textContent = it.name;
+      name.title = it.name;
+
+      const btns = document.createElement("div");
+      btns.className = "row-btns";
+      btns.append(
+        iconBtn(T("moveUp", { name: it.name }), "↑", () => moveItem(i, i - 1), i === 0),
+        iconBtn(T("moveDown", { name: it.name }), "↓", () => moveItem(i, i + 1), i === items.length - 1),
+        iconBtn(T("remove", { name: it.name }), "✕", () => removeItem(i), false)
+      );
+
+      li.append(pill, thumb, name, btns);
+
+      li.addEventListener("dragstart", (e) => {
+        dragFrom = i;
+        li.classList.add("dragging");
+        e.dataTransfer.effectAllowed = "move";
+        e.dataTransfer.setData("text/plain", String(i));
+      });
+      li.addEventListener("dragend", () => {
+        li.classList.remove("dragging");
+        document.querySelectorAll(".drop-target").forEach(n => n.classList.remove("drop-target"));
+      });
+      li.addEventListener("dragover", (e) => { e.preventDefault(); li.classList.add("drop-target"); });
+      li.addEventListener("dragleave", () => li.classList.remove("drop-target"));
+      li.addEventListener("drop", (e) => {
+        e.preventDefault();
+        li.classList.remove("drop-target");
+        if (dragFrom !== null) moveItem(dragFrom, i);
+        dragFrom = null;
+      });
+      li.addEventListener("keydown", (e) => {
+        if (e.altKey && e.key === "ArrowUp") { e.preventDefault(); moveItem(i, i - 1); }
+        if (e.altKey && e.key === "ArrowDown") { e.preventDefault(); moveItem(i, i + 1); }
+      });
+
+      list.appendChild(li);
+    });
+  }
+
+  function renderPreview() {
+    const c = cfg();
+    const per = perPage();
+    const total = pageCount();
+    pageIdx = Math.min(Math.max(pageIdx, 0), total - 1);
+
+    $("pageInfo").textContent = items.length ? T("pageInfo", { a: pageIdx + 1, b: total }) : T("noImages");
+    $("prev").disabled = pageIdx <= 0 || !items.length;
+    $("next").disabled = pageIdx >= total - 1 || !items.length;
+
+    const sheet = $("sheet");
+    sheet.innerHTML = "";
+
+    if (!items.length) {
+      const e = document.createElement("div");
+      e.className = "empty-sheet";
+      e.textContent = T("emptySheet");
+      sheet.appendChild(e);
+      return;
+    }
+
+    if (c.showHeader) {
+      const head = document.createElement("div");
+      head.className = "sheet-head";
+      const t = document.createElement("span");
+      t.textContent = c.title;
+      const p = document.createElement("span");
+      p.textContent = T("sheetPage", { a: pageIdx + 1, b: total });
+      head.append(t, p);
+      sheet.appendChild(head);
+    }
+
+    const grid = document.createElement("div");
+    grid.className = "sheet-grid";
+    grid.style.gridTemplateColumns = `repeat(${c.cols}, 1fr)`;
+    grid.style.gridTemplateRows = `repeat(${c.rows}, 1fr)`;
+
+    for (let slot = 0; slot < per; slot++) {
+      const idx = pageIdx * per + slot;
+      const cell = document.createElement("div");
+      cell.className = "cell";
+      if (idx < items.length) {
+        const img = document.createElement("img");
+        img.src = items[idx].url;
+        img.alt = "";
+        cell.appendChild(img);
+        if (c.showNum) {
+          const b = document.createElement("span");
+          b.className = "badge";
+          b.textContent = String(idx + 1);
+          cell.appendChild(b);
+        }
+      } else {
+        cell.classList.add("empty");
+      }
+      grid.appendChild(cell);
+    }
+    sheet.appendChild(grid);
+  }
+
+  function layoutGeometry(c) {
+    const headH = c.showHeader ? HEAD_H : 0;
+    const top = MARGIN + headH;
+    const cellW = (PAGE_W - 2 * MARGIN - (c.cols - 1) * GAP) / c.cols;
+    const cellH = (PAGE_H - top - MARGIN - (c.rows - 1) * GAP) / c.rows;
+    return { headH, top, cellW, cellH };
+  }
+
+  function toJpeg(it) {
+    const scale = Math.min(1, MAX_SIDE / Math.max(it.w, it.h));
+    const w = Math.max(1, Math.round(it.w * scale));
+    const h = Math.max(1, Math.round(it.h * scale));
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillRect(0, 0, w, h);
+    ctx.drawImage(it.img, 0, 0, w, h);
+    return { data: canvas.toDataURL("image/jpeg", 0.85), w, h };
+  }
+
+  function drawHeader(doc, c, pageNo, total) {
+    doc.setTextColor(23, 34, 30);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(12);
+    doc.text(c.title, MARGIN, MARGIN + 6);
+
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(9);
+    doc.setTextColor(95, 107, 102);
+    doc.text(T("pdfPage", { a: pageNo + 1, b: total }), PAGE_W - MARGIN, MARGIN + 6, { align: "right" });
+
+    doc.setDrawColor(211, 217, 212);
+    doc.setLineWidth(0.2);
+    doc.line(MARGIN, MARGIN + 9, PAGE_W - MARGIN, MARGIN + 9);
+  }
+
+  async function buildPdf() {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit: "mm", format: "a4", orientation: "portrait" });
+    const c = cfg();
+    const per = perPage();
+    const total = pageCount();
+    const g = layoutGeometry(c);
+
+    for (let i = 0; i < items.length; i++) {
+      const pageNo = Math.floor(i / per);
+      const slot = i % per;
+
+      if (slot === 0) {
+        if (pageNo > 0) doc.addPage();
+        if (c.showHeader) drawHeader(doc, c, pageNo, total);
+      }
+
+      const col = slot % c.cols;
+      const row = Math.floor(slot / c.cols);
+      const x = MARGIN + col * (g.cellW + GAP);
+      const y = g.top + row * (g.cellH + GAP);
+
+      doc.setDrawColor(200, 206, 201);
+      doc.setLineWidth(0.25);
+      doc.rect(x, y, g.cellW, g.cellH);
+
+      const imgX = x + 2;
+      const imgY = y + LABEL_H;
+      const boxW = g.cellW - 4;
+      const boxH = g.cellH - LABEL_H - 2;
+
+      setStatus(T("statusBuilding", { i: i + 1, n: items.length }));
+      const jpg = toJpeg(items[i]);
+      const s = Math.min(boxW / jpg.w, boxH / jpg.h);
+      const dw = jpg.w * s;
+      const dh = jpg.h * s;
+      const ix = imgX + (boxW - dw) / 2;
+      const iy = imgY + (boxH - dh) / 2;
+      doc.addImage(jpg.data, "JPEG", ix, iy, dw, dh);
+
+      if (c.showNum) {
+        const label = String(i + 1);
+        const pillW = 5 + (label.length - 1) * 2.5 + 2;
+        doc.setFillColor(...ACCENT);
+        doc.roundedRect(x + 1.5, y + 1.2, pillW, 4.6, 1, 1, "F");
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(8);
+        doc.setTextColor(255, 255, 255);
+        doc.text(label, x + 1.5 + pillW / 2, y + 4.5, { align: "center" });
+      }
+    }
+
+    return doc.output("blob");
+  }
+
+  function saveBlob(blob, filename) {
+    try {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      return { ok: true };
+    } catch (err) {
+      return { ok: false, msg: T("statusNoSave") };
+    }
+  }
+
+  async function onExport() {
+    const btn = $("export");
+    if (!items.length) { setStatus(T("statusNone"), true); return; }
+    if (!window.jspdf) { setStatus(T("statusNoLib"), true); return; }
+
+    btn.disabled = true;
+    try {
+      const blob = await buildPdf();
+      const date = new Date().toISOString().slice(0, 10);
+      const filename = `${T("fileBase")}-${date}.pdf`;
+      setStatus(T("statusSaving"));
+      const res = saveBlob(blob, filename);
+      setStatus(res.ok ? T("statusSaved") : res.msg, !res.ok);
+    } catch (e) {
+      setStatus(T("statusFail") + (e && e.message ? e.message : T("statusUnknown")), true);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  function applyStatic() {
+    document.documentElement.lang = lang;
+    document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = T(el.dataset.i18n); });
+    document.querySelectorAll("[data-i18n-aria]").forEach(el => { el.setAttribute("aria-label", T(el.dataset.i18nAria)); });
+    $("langBtn").textContent = T("langBtn");
+    $("langBtn").setAttribute("aria-label", lang === "id" ? "Switch to English" : "Ganti ke Bahasa Indonesia");
+    $("list").setAttribute("aria-label", T("listAria"));
+  }
+
+  function setLanguage(next) {
+    const prevDefault = I18N[lang === "id" ? "en" : "id"].defaultTitle;
+    const titleEl = $("title");
+    if (!titleEl.value.trim() || titleEl.value === prevDefault || titleEl.value === I18N[lang].defaultTitle) {
+      titleEl.value = I18N[next].defaultTitle;
+    }
+    lang = next;
+    applyStatic();
+    renderList();
+    renderPreview();
+  }
+
+  // Dropzone
+  const drop = $("drop");
+  const fileInput = $("file");
+  drop.addEventListener("click", () => fileInput.click());
+  drop.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileInput.click(); }
+  });
+  drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("over"); });
+  drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+  drop.addEventListener("drop", (e) => {
+    e.preventDefault();
+    drop.classList.remove("over");
+    if (e.dataTransfer.files.length) addFiles(e.dataTransfer.files);
+  });
+  fileInput.addEventListener("change", () => {
+    addFiles(fileInput.files);
+    fileInput.value = "";
+  });
+
+  window.addEventListener("dragover", (e) => e.preventDefault());
+  window.addEventListener("drop", (e) => {
+    e.preventDefault();
+    if (!drop.contains(e.target) && e.dataTransfer && e.dataTransfer.files.length) {
+      addFiles(e.dataTransfer.files);
+    }
+  });
+
+  $("clear").addEventListener("click", clearAll);
+  $("export").addEventListener("click", onExport);
+  $("prev").addEventListener("click", () => { pageIdx--; renderPreview(); });
+  $("next").addEventListener("click", () => { pageIdx++; renderPreview(); });
+  $("langBtn").addEventListener("click", () => setLanguage(lang === "id" ? "en" : "id"));
+
+  ["cols", "rows", "title", "showNum", "showHeader"].forEach(id => {
+    $(id).addEventListener("input", () => { pageIdx = 0; renderPreview(); });
+    $(id).addEventListener("change", () => { pageIdx = 0; renderPreview(); });
+  });
+
+  // Set judul default sesuai bahasa awal
+  if (lang === "en") $("title").value = I18N.en.defaultTitle;
+  applyStatic();
+  renderList();
+  renderPreview();
+</script>
+</body>
+</html>
