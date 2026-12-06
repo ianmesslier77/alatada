@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Watermark Tool — Free Online &amp; 100% Client-Side | Alatada</title>
+<meta name="description" content="Add a diagonal watermark to IDs and sensitive documents. 100% private in your browser with zero server uploads. Fast, free, and no signup required.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #EDEFF3;
+    --card: #FFFFFF;
+    --ink: #1A1D26;
+    --muted: #5C6375;
+    --line: #D2D6E0;
+    --field: #F5F6F9;
+    --accent: #3B3A8C;
+    --accent-ink: #FFFFFF;
+    --ok: #17794A;
+    --bad: #B42318;
+    --radius: 14px;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0F1117;
+      --card: #181B24;
+      --ink: #E9ECF4;
+      --muted: #9AA1B5;
+      --line: #2B3040;
+      --field: #1E222D;
+      --accent: #8F8EE8;
+      --accent-ink: #0F1117;
+      --ok: #4ADE9A;
+      --bad: #FF8A80;
+      color-scheme: dark;
+    }
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  }
+
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 32px 20px 56px; }
+
+  .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+  h1 { margin: 0 0 6px; font-size: clamp(1.6rem, 4vw, 2.1rem); letter-spacing: -0.015em; }
+  .lead { margin: 0; color: var(--muted); line-height: 1.55; max-width: 66ch; }
+
+  .lang {
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
+    font: 600 0.86rem "Public Sans", sans-serif;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .lang:hover { border-color: var(--accent); }
+
+  .privacy {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    font-size: 0.9rem;
+    line-height: 1.5;
+    margin-bottom: 22px;
+  }
+
+  .layout { display: grid; grid-template-columns: 1fr; gap: 20px; }
+  @media (min-width: 880px) { .layout { grid-template-columns: 360px 1fr; align-items: start; } }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+  .card h2 { margin: 0 0 14px; font-size: 1rem; font-weight: 600; }
+
+  .drop {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    text-align: center;
+    min-height: 110px;
+    padding: 16px;
+    border: 2px dashed var(--line);
+    border-radius: 12px;
+    background: var(--field);
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 0.86rem;
+  }
+  .drop strong { color: var(--ink); font-size: 0.98rem; }
+  .drop.over { border-color: var(--accent); color: var(--accent); }
+
+  .field { margin-top: 14px; }
+  .field > label, .lbl { display: flex; justify-content: space-between; font-size: 0.84rem; color: var(--muted); margin-bottom: 6px; }
+  .lbl b { font: 500 0.82rem "IBM Plex Mono", ui-monospace, monospace; color: var(--ink); }
+  input[type="text"] {
+    width: 100%;
+    height: 40px;
+    padding: 0 10px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--field);
+    color: var(--ink);
+    font: inherit;
+  }
+  input[type="range"] { width: 100%; accent-color: var(--accent); }
+  input[type="color"] { width: 44px; height: 36px; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: none; cursor: pointer; }
+  select {
+    height: 40px;
+    padding: 0 10px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--field);
+    color: var(--ink);
+    font: inherit;
+    width: 100%;
+  }
+  .row { display: flex; gap: 10px; align-items: center; }
+  .row > select { flex: 1; }
+  .check { display: flex; gap: 10px; align-items: center; margin-top: 12px; font-size: 0.9rem; cursor: pointer; }
+  .check input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
+
+  button {
+    font: inherit;
+    color: var(--ink);
+    cursor: pointer;
+    height: 40px;
+    padding: 0 14px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+  button:hover:not(:disabled) { filter: brightness(0.97); }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); width: 100%; height: 44px; margin-top: 18px; }
+  button.ghost { width: 100%; margin-top: 8px; color: var(--muted); }
+
+  .drop:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+  .stage {
+    min-height: 420px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--field);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px;
+    overflow: hidden;
+  }
+  .stage .empty { color: var(--muted); font-size: 0.92rem; text-align: center; max-width: 36ch; line-height: 1.5; }
+  canvas { max-width: 100%; max-height: 70vh; height: auto; width: auto; border-radius: 6px; box-shadow: 0 6px 18px rgba(0,0,0,.12); }
+
+  .meta { margin-top: 12px; font-size: 0.84rem; color: var(--muted); min-height: 1.2em; }
+  .status { margin-top: 6px; font-size: 0.88rem; min-height: 1.3em; color: var(--muted); }
+  .status.error { color: var(--bad); }
+  .status.ok { color: var(--ok); }
+
+  footer { margin-top: 24px; font-size: 0.8rem; color: var(--muted); line-height: 1.6; max-width: 80ch; }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1 data-i18n="title"></h1>
+      <p class="lead" data-i18n="lead"></p>
+    </div>
+    <button type="button" class="lang" id="langBtn"></button>
+  </header>
+
+  <div class="privacy">
+    <span>🔒</span>
+    <div data-i18n="privacy"></div>
+  </div>
+
+  <div class="layout">
+    <section class="card" aria-labelledby="h-set">
+      <h2 id="h-set" data-i18n="sec1"></h2>
+
+      <div class="drop" id="drop" tabindex="0" role="button" data-i18n-aria="dropAria">
+        <strong data-i18n="dropMain"></strong>
+        <span data-i18n="dropSub"></span>
+      </div>
+      <input type="file" id="file" accept="image/*" hidden>
+
+      <div class="field">
+        <label for="t1" data-i18n="lblLine1"></label>
+        <input type="text" id="t1" value="HANYA UNTUK" maxlength="60">
+      </div>
+      <div class="field">
+        <label for="t2" data-i18n="lblLine2"></label>
+        <input type="text" id="t2" value="KEPERLUAN PENDAFTARAN" maxlength="60">
+      </div>
+      <label class="check"><input type="checkbox" id="useDate" checked> <span data-i18n="chkDate"></span></label>
+
+      <div class="field">
+        <div class="lbl"><span data-i18n="lblAngle"></span><b id="angleV">-30°</b></div>
+        <input type="range" id="angle" min="-60" max="60" value="-30">
+      </div>
+      <div class="field">
+        <div class="lbl"><span data-i18n="lblOpacity"></span><b id="opV">35%</b></div>
+        <input type="range" id="opacity" min="5" max="100" value="35">
+      </div>
+      <div class="field">
+        <div class="lbl"><span data-i18n="lblSize"></span><b id="sizeV">6%</b></div>
+        <input type="range" id="size" min="2" max="14" value="6">
+      </div>
+      <div class="field">
+        <div class="lbl"><span data-i18n="lblDensity"></span><b id="denV">2</b></div>
+        <input type="range" id="density" min="1" max="6" value="2">
+      </div>
+
+      <div class="field">
+        <div class="lbl"><span data-i18n="lblColorFormat"></span></div>
+        <div class="row">
+          <input type="color" id="color" value="#C0392B" data-i18n-aria="ariaColor">
+          <select id="format" data-i18n-aria="ariaFormat">
+            <option value="png">PNG</option>
+            <option value="jpg">JPG</option>
+          </select>
+        </div>
+      </div>
+
+      <button type="button" class="primary" id="save" disabled data-i18n="btnSave"></button>
+      <button type="button" class="ghost" id="reset" data-i18n="btnReset"></button>
+      <div class="status" id="status" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="card" aria-labelledby="h-pra">
+      <h2 id="h-pra" data-i18n="sec2"></h2>
+      <div class="stage" id="stage">
+        <div class="empty" id="empty" data-i18n="emptyStage"></div>
+        <canvas id="canvas" hidden></canvas>
+      </div>
+      <div class="meta" id="meta"></div>
+    </section>
+  </div>
+
+  <footer data-i18n="footer"></footer>
+</div>
+
+<script>
+  const I18N = {
+    id: {
+      title: "Generator Watermark Dokumen Sensitif",
+      lead: "Tempel tulisan watermark diagonal di foto KTP, KK, atau dokumen lain sebelum lu kirim ke pihak yang butuh.",
+      langBtn: "English",
+      privacy: "Foto diproses langsung di browser lu dan <strong>tidak diunggah</strong> ke mana pun. Saat disimpan, metadata foto (termasuk lokasi GPS) ikut dibuang. Halaman ini juga nggak menyimpan apa pun setelah lu tutup.",
+      sec1: "1. Foto dan pengaturan",
+      sec2: "2. Pratinjau",
+      dropAria: "Pilih atau seret foto ke sini",
+      dropMain: "Seret foto dokumen ke sini",
+      dropSub: "atau klik untuk pilih. PNG, JPG, atau WEBP.",
+      lblLine1: "Baris 1 watermark",
+      lblLine2: "Baris 2 watermark",
+      line1Default: "HANYA UNTUK",
+      line2Default: "KEPERLUAN PENDAFTARAN",
+      chkDate: "Tambahkan tanggal hari ini",
+      lblAngle: "Sudut",
+      lblOpacity: "Transparansi",
+      lblSize: "Ukuran huruf",
+      lblDensity: "Kerapatan",
+      lblColorFormat: "Warna dan format",
+      ariaColor: "Warna watermark",
+      ariaFormat: "Format file",
+      btnSave: "Simpan gambar",
+      btnReset: "Ganti foto",
+      emptyStage: "Foto yang lu pilih muncul di sini, lengkap dengan watermark. Pengaturan di kiri bisa langsung diubah.",
+      metaSize: "{w} × {h} px. Gambar yang disimpan nggak membawa metadata foto asli.",
+      metaNeedLine: "Isi minimal satu baris watermark.",
+      errNotImage: "File harus berupa gambar (PNG, JPG, atau WEBP).",
+      errLoad: "Gambar nggak bisa dibuka. Coba JPG atau PNG (HEIC belum didukung).",
+      errSave: "Gagal menyimpan. Coba lagi.",
+      saved: "Gambar tersimpan ✅",
+      footer: "Watermark membantu mencegah penyalahgunaan, tapi bukan pengaman mutlak. Untuk data yang sangat sensitif, kirim hanya bagian yang benar-benar diminta. Tulisan watermark bisa dihapus dengan editor gambar, jadi pastikan pihak penerima tepercaya.",
+      locale: "id-ID"
+    },
+    en: {
+      title: "Sensitive Document Watermark Generator",
+      lead: "Add a diagonal watermark to your ID card, family card, or other documents before sending them to whoever needs them.",
+      langBtn: "Bahasa Indonesia",
+      privacy: "Photos are processed directly in your browser and <strong>never uploaded</strong> anywhere. When you save, photo metadata (including GPS location) is removed. This page also keeps nothing after you close it.",
+      sec1: "1. Photo and settings",
+      sec2: "2. Preview",
+      dropAria: "Choose or drag a photo here",
+      dropMain: "Drag a document photo here",
+      dropSub: "or click to choose. PNG, JPG, or WEBP.",
+      lblLine1: "Watermark line 1",
+      lblLine2: "Watermark line 2",
+      line1Default: "FOR USE ONLY",
+      line2Default: "FOR REGISTRATION PURPOSES",
+      chkDate: "Add today's date",
+      lblAngle: "Angle",
+      lblOpacity: "Opacity",
+      lblSize: "Font size",
+      lblDensity: "Density",
+      lblColorFormat: "Color and format",
+      ariaColor: "Watermark color",
+      ariaFormat: "File format",
+      btnSave: "Save image",
+      btnReset: "Change photo",
+      emptyStage: "Your photo appears here with the watermark. You can change the settings on the left at any time.",
+      metaSize: "{w} × {h} px. The saved image doesn't carry the original photo metadata.",
+      metaNeedLine: "Fill in at least one watermark line.",
+      errNotImage: "The file must be an image (PNG, JPG, or WEBP).",
+      errLoad: "The image couldn't be opened. Try JPG or PNG (HEIC isn't supported yet).",
+      errSave: "Save failed. Try again.",
+      saved: "Image saved ✅",
+      footer: "A watermark helps prevent misuse, but it isn't a complete safeguard. For very sensitive data, only send the parts that are actually requested. Watermark text can be removed with an image editor, so make sure the recipient is trusted.",
+      locale: "en-US"
+    }
+  };
+
+  let lang = (navigator.language || "id").toLowerCase().startsWith("id") ? "id" : "en";
+  const T = (key, vars) => {
+    let s = I18N[lang][key] ?? I18N.en[key] ?? key;
+    if (vars) Object.keys(vars).forEach(k => { s = s.replace("{" + k + "}", vars[k]); });
+    return s;
+  };
+
+  const $ = (id) => document.getElementById(id);
+  let img = null;
+  let objUrl = null;
+
+  function setStatus(msg, kind = "") {
+    const s = $("status");
+    s.textContent = msg;
+    s.className = "status" + (kind ? " " + kind : "");
+  }
+
+  function lines() {
+    const arr = [$("t1").value.trim(), $("t2").value.trim()].filter(Boolean);
+    if ($("useDate").checked) {
+      arr.push(new Date().toLocaleDateString(I18N[lang].locale, { day: "numeric", month: "long", year: "numeric" }));
+    }
+    return arr;
+  }
+
+  function labels() {
+    $("angleV").textContent = $("angle").value + "°";
+    $("opV").textContent = $("opacity").value + "%";
+    $("sizeV").textContent = $("size").value + "%";
+    $("denV").textContent = $("density").value;
+  }
+
+  function render() {
+    labels();
+    if (!img) return;
+
+    const c = $("canvas");
+    const ctx = c.getContext("2d");
+    const W = img.naturalWidth;
+    const H = img.naturalHeight;
+    c.width = W;
+    c.height = H;
+    ctx.drawImage(img, 0, 0, W, H);
+
+    const ls = lines();
+    if (!ls.length) {
+      $("meta").textContent = `${W} × ${H} px. ${T("metaNeedLine")}`;
+      return;
+    }
+
+    const fs = Math.max(14, W * (parseFloat($("size").value) / 100));
+    const lineH = fs * 1.2;
+    const density = parseFloat($("density").value);
+
+    ctx.save();
+    ctx.globalAlpha = parseFloat($("opacity").value) / 100;
+    ctx.fillStyle = $("color").value;
+    ctx.font = `700 ${fs}px "Public Sans", Arial, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.translate(W / 2, H / 2);
+    ctx.rotate(parseFloat($("angle").value) * Math.PI / 180);
+
+    const blockW = Math.max(...ls.map(t => ctx.measureText(t).width));
+    const blockH = lineH * ls.length;
+    const stepX = blockW + fs * density * 0.9;
+    const stepY = blockH + fs * density * 0.9;
+    const R = Math.hypot(W, H) / 2 + stepY;
+
+    let row = 0;
+    for (let y = -R; y <= R; y += stepY, row++) {
+      const offset = row % 2 ? stepX / 2 : 0;
+      for (let x = -R + offset; x <= R; x += stepX) {
+        ls.forEach((t, i) => ctx.fillText(t, x, y + (i - (ls.length - 1) / 2) * lineH));
+      }
+    }
+    ctx.restore();
+
+    $("meta").textContent = T("metaSize", { w: W, h: H });
+  }
+
+  function loadFile(file) {
+    if (!file || !file.type.startsWith("image/")) {
+      setStatus(T("errNotImage"), "error");
+      return;
+    }
+    if (objUrl) URL.revokeObjectURL(objUrl);
+    objUrl = URL.createObjectURL(file);
+
+    const im = new Image();
+    im.onload = () => {
+      img = im;
+      $("empty").hidden = true;
+      $("canvas").hidden = false;
+      $("save").disabled = false;
+      setStatus("");
+      render();
+    };
+    im.onerror = () => {
+      img = null;
+      setStatus(T("errLoad"), "error");
+    };
+    im.src = objUrl;
+  }
+
+  function resetAll() {
+    if (objUrl) URL.revokeObjectURL(objUrl);
+    objUrl = null;
+    img = null;
+    const c = $("canvas");
+    c.width = 0;
+    c.height = 0;
+    c.hidden = true;
+    $("empty").hidden = false;
+    $("save").disabled = true;
+    $("meta").textContent = "";
+    setStatus("");
+    $("file").value = "";
+  }
+
+  function save() {
+    if (!img) return;
+    const fmt = $("format").value;
+    const mime = fmt === "jpg" ? "image/jpeg" : "image/png";
+    $("canvas").toBlob((blob) => {
+      if (!blob) { setStatus(T("errSave"), "error"); return; }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `dokumen-watermark-${new Date().toISOString().slice(0, 10)}.${fmt}`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      setStatus(T("saved"), "ok");
+    }, mime, 0.92);
+  }
+
+  function applyStatic() {
+    document.documentElement.lang = lang;
+    document.querySelectorAll("[data-i18n]").forEach(el => { el.innerHTML = T(el.dataset.i18n); });
+    document.querySelectorAll("[data-i18n-aria]").forEach(el => { el.setAttribute("aria-label", T(el.dataset.i18nAria)); });
+    $("langBtn").textContent = T("langBtn");
+    $("langBtn").setAttribute("aria-label", lang === "id" ? "Switch to English" : "Ganti ke Bahasa Indonesia");
+  }
+
+  function setLanguage(next) {
+    const prev = I18N[lang];
+    const next_ = I18N[next];
+    if ($("t1").value === prev.line1Default) $("t1").value = next_.line1Default;
+    if ($("t2").value === prev.line2Default) $("t2").value = next_.line2Default;
+    lang = next;
+    applyStatic();
+    render();
+  }
+
+  // Dropzone
+  const drop = $("drop");
+  const fileInput = $("file");
+  drop.addEventListener("click", () => fileInput.click());
+  drop.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileInput.click(); }
+  });
+  drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("over"); });
+  drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+  drop.addEventListener("drop", (e) => {
+    e.preventDefault();
+    drop.classList.remove("over");
+    if (e.dataTransfer.files.length) loadFile(e.dataTransfer.files[0]);
+  });
+  fileInput.addEventListener("change", () => {
+    if (fileInput.files.length) loadFile(fileInput.files[0]);
+  });
+
+  window.addEventListener("dragover", (e) => e.preventDefault());
+  window.addEventListener("drop", (e) => {
+    e.preventDefault();
+    if (!drop.contains(e.target) && e.dataTransfer && e.dataTransfer.files.length) {
+      loadFile(e.dataTransfer.files[0]);
+    }
+  });
+
+  ["t1", "t2", "useDate", "angle", "opacity", "size", "density", "color"].forEach(id => {
+    $(id).addEventListener("input", render);
+    $(id).addEventListener("change", render);
+  });
+
+  $("save").addEventListener("click", save);
+  $("reset").addEventListener("click", resetAll);
+  $("langBtn").addEventListener("click", () => setLanguage(lang === "id" ? "en" : "id"));
+
+  if (lang === "en") {
+    $("t1").value = I18N.en.line1Default;
+    $("t2").value = I18N.en.line2Default;
+  }
+  applyStatic();
+  labels();
+</script>
+</body>
+</html>
